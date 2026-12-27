@@ -21,18 +21,15 @@ class ProductsController extends Controller
         $category = Products::query();
         if ($request->keyword) {
             $category->whereHas('info', function ($query) use ($request) {
-                $query->with('covers');
                 $query->where('language_id', $request->language_id);
-                $query->where('title', 'like', '%' . $request->keyword . '%');
-            })->with('info.covers');
-
-        } else {
-
-            $category->with(array('info' => function ($query) use ($request) {
-                $query->with('covers');
-                $query->where('language_id', $request->language_id);
-            }));
+                $query->where('name', 'like', '%' . $request->keyword . '%');
+            });
         }
+
+        $category->with(array('info' => function ($query) use ($request) {
+            $query->with('covers');
+            $query->where('language_id', $request->language_id);
+        }));
 
         if ($request->category_id) {
             $category->where('category_id', $request->category_id);

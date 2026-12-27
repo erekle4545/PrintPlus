@@ -51,6 +51,7 @@ Route::group(['prefix' => 'v1','middleware'=>['auth:sanctum','role:super_admin']
 
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/users', [AuthController::class, 'getUsers']);
+        Route::delete('user/delete/{id}', [AuthController::class, 'deleteUser']);
 
         // End User
         // dictionary
