@@ -230,10 +230,6 @@ Route::prefix('web')->group(function () {
         // Get all transactions for an order
         Route::post('/transactions/order', [PaymentController::class, 'getOrderTransactions'])
             ->name('payments.order.transactions');
-
-        // Admin only - refund payment
-        Route::post('/refund', [PaymentController::class, 'refund'])
-            ->name('payments.refund');
     });
 
 
