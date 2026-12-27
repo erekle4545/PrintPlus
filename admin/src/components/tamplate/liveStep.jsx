@@ -1,23 +1,12 @@
 import React from "react";
-import {Link} from "react-router-dom";
+import { Link } from "react-router-dom";
+import { Breadcrumb, Typography } from "antd";
 
-const LiveStep = (props) => {
+const LiveStep = ({ name }) => (
+    <div style={{ marginBottom: 16 }}>
+        <Typography.Title level={3} style={{ marginBottom: 4 }}>{name}</Typography.Title>
+        <Breadcrumb items={[{ title: <Link to="/dashboard">დეშბორდი</Link> }, { title: name }]} />
+    </div>
+);
 
-  return(
-      <>
-          <div className="header">
-              <h1 className="header-title">
-                  {props.name}
-              </h1>
-              <nav aria-label="breadcrumb">
-                  <ol className="breadcrumb">
-                      <li className="breadcrumb-item"><Link to="/dashboard">დეშბორდი</Link></li>
-                      {/*<li className="breadcrumb-item"><Link to="/">{props.name}</Link></li>*/}
-                      <li className="breadcrumb-item active" aria-current="page">{props.name}</li>
-                  </ol>
-              </nav>
-          </div>
-      </>
-  )
-}
 export default LiveStep;

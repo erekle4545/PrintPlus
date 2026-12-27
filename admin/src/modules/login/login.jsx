@@ -1,10 +1,14 @@
 import React, { useEffect, useContext, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import { Alert, Button, Card, Checkbox, Form, Input, Typography } from "antd";
+import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { Context } from "../../store/context/context";
 import { useLocation, useNavigate } from "react-router-dom";
 import useHttp from "../../store/hooks/http/useHttp";
 import LangData from "../../language/langs/loginLang.json";
-import toast from "react-hot-toast";
+import toast from "../../components/ui/feedback";
+import { FieldBlock } from "../../components/ui/FormFields";
+import Logo from "@/assets/img/logo.png";
 
 const Login = () => {
     const http = useHttp();
@@ -17,11 +21,9 @@ const Login = () => {
         message: null
     });
 
-    const {
-        register,
-        handleSubmit,
-        formState: { errors }
-    } = useForm();
+    const [loading, setLoading] = useState(false);
+
+    const { control, handleSubmit } = useForm();
 
     const navigate = useNavigate();
     const location = useLocation();
@@ -37,6 +39,9 @@ const Login = () => {
     // LOGIN → API
     // ---------------------------
     const checkAuth = (data) => {
+        setLoading(true);
+        setLoginState({});
+        setLoginErrors({ email: null, password: null, message: null });
         http.post("login", data)
             .then((response) => {
                 if (response.status === 200) {
@@ -61,9 +66,10 @@ const Login = () => {
                 setLoginErrors({
                     email: res.errors?.email || null,
                     password: res.errors?.password || null,
-                    message: res.message || res.error || null
+                    message: res.message || res.error || (err.response ? null : "სერვერთან კავშირი ვერ დამყარდა")
                 });
-            });
+            })
+            .finally(() => setLoading(false));
     };
 
     // ---------------------------
@@ -81,130 +87,102 @@ const Login = () => {
     }, []);
 
     return (
-        <main className="main h-100 w-100">
-            <div className="container h-100">
-                <div className="row h-100 mt-5">
-                    <div className="col-sm-10 col-md-8 col-lg-6 mx-auto d-table h-100">
-                        <div className="d-table-cell align-middle">
-
-                            <div className="text-center mt-4"></div>
-
-                            <div className="card">
-                                <div className="card-body">
-                                    <div className="m-sm-4">
-                                        <div className="text-center">
-                                            <h1 className="h2 title_font">ავტორიზაცია</h1>
-
-                                            {loginErrors.message && (
-                                                <p style={{ color: "red" }}>{loginErrors.message}</p>
-                                            )}
-                                        </div>
-
-                                        {loginState.text && (
-                                            <small>
-                                                <p style={{ color: "red" }}>{loginState.text}</p>
-                                            </small>
-                                        )}
-
-                                        {/* FORM */}
-                                        <form onSubmit={handleSubmit(checkAuth)}>
-                                            {/* EMAIL */}
-                                            <div className="mb-3 title_font">
-                                                <label>{translate("email")}</label>
-                                                <input
-                                                    className="form-control form-control-lg text_font"
-                                                    type="email"
-                                                    placeholder={translate("enterEmail")}
-                                                    {...register("email", {
-                                                        required: translate("emailIsRequired"),
-                                                        pattern: /^\S+@\S+$/i
-                                                    })}
-                                                />
-
-                                                <small>
-                                                    {errors.email && (
-                                                        <p style={{ color: "red" }}>
-                                                            {translate("pleaseEnterAnEmail")}
-                                                        </p>
-                                                    )}
-
-                                                    {loginErrors.email && (
-                                                        <p style={{ color: "red" }}>
-                                                            {translate("emailCouldNotBeFound")}
-                                                        </p>
-                                                    )}
-                                                </small>
-                                            </div>
-
-                                            {/* PASSWORD */}
-                                            <div className="mb-3 title_font">
-                                                <label>{translate("password")}</label>
-
-                                                <input
-                                                    className="form-control form-control-lg text_font"
-                                                    type="password"
-                                                    placeholder={translate("enterPassword")}
-                                                    {...register("password", {
-                                                        required: translate("passwordIsRequired"),
-                                                        minLength: {
-                                                            value: 8,
-                                                            message: translate("passwordMust")
-                                                        }
-                                                    })}
-                                                />
-
-                                                <small>
-                                                    {errors.password && (
-                                                        <p style={{ color: "red" }}>
-                                                            {errors.password.message}
-                                                        </p>
-                                                    )}
-
-                                                    {loginErrors.password && (
-                                                        <p style={{ color: "red" }}>
-                                                            {translate("notMatch")}
-                                                        </p>
-                                                    )}
-                                                </small>
-                                            </div>
-
-                                            {/* REMEMBER ME */}
-                                            <div>
-                                                <div className="form-check align-items-center">
-                                                    <input
-                                                        id="customControlInline"
-                                                        type="checkbox"
-                                                        className="form-check-input"
-                                                        {...register("remember", { value: 1 })}
-                                                    />
-                                                    <label
-                                                        className="form-check-label text-small text_font"
-                                                        htmlFor="customControlInline"
-                                                    >
-                                                        {translate("rememberPassword")}
-                                                    </label>
-                                                </div>
-                                            </div>
-
-                                            {/* SUBMIT */}
-                                            <div className="text-center mt-3">
-                                                <button
-                                                    type="submit"
-                                                    className="btn btn-lg btn-dark title_font"
-                                                >
-                                                    {translate("login")}
-                                                </button>
-                                            </div>
-                                        </form>
-
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
+        <main className="login-page">
+            <Card className="login-card">
+                <div className="login-head">
+                    <img src={Logo} width={56} alt="" />
+                    <Typography.Title level={3} className="title_font">ავტორიზაცია</Typography.Title>
                 </div>
-            </div>
+
+                {(loginErrors.message || loginState.text) && (
+                    <Alert
+                        type="error"
+                        showIcon
+                        style={{ marginBottom: 16 }}
+                        title={loginErrors.message || loginState.text}
+                    />
+                )}
+
+                <form onSubmit={handleSubmit(checkAuth)} noValidate>
+                    <Form component={false} layout="vertical">
+                        <Controller
+                            control={control}
+                            name="email"
+                            defaultValue=""
+                            rules={{ required: translate("emailIsRequired"), pattern: /^\S+@\S+$/i }}
+                            render={({ field, fieldState }) => (
+                                <FieldBlock
+                                    label={translate("email")}
+                                    htmlFor="login-email"
+                                    error={
+                                        (fieldState.error && translate("pleaseEnterAnEmail")) ||
+                                        (loginErrors.email && translate("emailCouldNotBeFound"))
+                                    }
+                                >
+                                    <Input
+                                        {...field}
+                                        id="login-email"
+                                        type="email"
+                                        size="large"
+                                        autoComplete="username"
+                                        prefix={<UserOutlined />}
+                                        placeholder={translate("enterEmail")}
+                                    />
+                                </FieldBlock>
+                            )}
+                        />
+                        <Controller
+                            control={control}
+                            name="password"
+                            defaultValue=""
+                            rules={{
+                                required: translate("passwordIsRequired"),
+                                minLength: { value: 8, message: translate("passwordMust") }
+                            }}
+                            render={({ field, fieldState }) => (
+                                <FieldBlock
+                                    label={translate("password")}
+                                    htmlFor="login-password"
+                                    error={fieldState.error?.message || (loginErrors.password && translate("notMatch"))}
+                                >
+                                    <Input.Password
+                                        {...field}
+                                        id="login-password"
+                                        size="large"
+                                        autoComplete="current-password"
+                                        prefix={<LockOutlined />}
+                                        placeholder={translate("enterPassword")}
+                                    />
+                                </FieldBlock>
+                            )}
+                        />
+                        <Controller
+                            control={control}
+                            name="remember"
+                            defaultValue={true}
+                            render={({ field }) => (
+                                <Checkbox
+                                    ref={field.ref}
+                                    checked={Boolean(field.value)}
+                                    onChange={(e) => field.onChange(e.target.checked)}
+                                >
+                                    {translate("rememberPassword")}
+                                </Checkbox>
+                            )}
+                        />
+                        <Button
+                            block
+                            type="primary"
+                            size="large"
+                            htmlType="submit"
+                            className="title_font login-submit"
+                            loading={loading}
+                        >
+                            {translate("login")}
+                        </Button>
+                    </Form>
+                </form>
+            </Card>
         </main>
     );
 };

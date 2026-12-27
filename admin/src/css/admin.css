@@ -1,0 +1,745 @@
+/* antd-ის კომპონენტების გარშემო საჭირო სტილები */
+
+body {
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.text-muted {
+    color: rgba(0, 0, 0, 0.45);
+}
+
+.center-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+}
+
+.ant-card-head-title,
+.ant-modal-title,
+.ant-drawer-title,
+.ant-menu,
+.ant-tabs-tab {
+    font-family: "FiraGOUPP-Medium", sans-serif;
+}
+
+.ant-card-head-title {
+    white-space: normal;
+}
+
+/* ===== ჩარჩო ===== */
+.app-shell {
+    min-height: 100vh;
+}
+
+.app-main {
+    min-width: 0;
+}
+
+.app-sider {
+    position: sticky !important;
+    top: 0;
+    height: 100vh;
+}
+
+.sider-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-bottom: 24px;
+    scrollbar-width: thin;
+    scrollbar-color: #33435a transparent;
+}
+
+.sider-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex: none;
+    height: 60px;
+    color: #fff !important;
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.sider-user {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 12px;
+    color: #fff;
+    text-align: center;
+}
+
+.sider-user small {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e8ebf0;
+    line-height: normal;
+}
+
+.header-search {
+    max-width: 320px;
+}
+
+.app-content {
+    padding: 20px;
+}
+
+.page-head {
+    margin-bottom: 20px;
+}
+
+.page-head h3.ant-typography {
+    margin: 0 0 4px;
+}
+
+.note-card {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 900;
+    width: 260px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    color: #fff;
+    cursor: grab;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.note-card .note-close {
+    float: right;
+    color: #fff;
+}
+
+/* ===== ავტორიზაცია ===== */
+.login-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 16px;
+    background: linear-gradient(135deg, #101c2c, #24446f);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+}
+
+.login-head {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.login-submit {
+    margin-top: 20px;
+}
+
+/* ===== სტატისტიკა ===== */
+.stat-row {
+    margin-bottom: 16px;
+}
+
+.stat-card {
+    height: 100%;
+}
+
+.stat-icon {
+    float: right;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.stat-note {
+    font-size: 12px;
+}
+
+/* ===== სიები ===== */
+.filter-row {
+    margin-bottom: 16px;
+}
+
+.bulk-delete {
+    margin-bottom: 12px;
+}
+
+.thumb-empty {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #f1f3f7;
+    color: #b3bac5;
+}
+
+.editable-cell {
+    min-height: 24px;
+    padding: 2px 8px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: text;
+}
+
+.editable-cell:hover,
+.editable-cell:focus-visible {
+    border-color: #d9d9d9;
+    background: #fff;
+}
+
+/* ===== ფორმები ===== */
+.form-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+}
+
+.switch-row label {
+    cursor: pointer;
+}
+
+.side-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.side-list-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.side-list-item:last-child {
+    border-bottom: 0;
+}
+
+.side-list-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 13px;
+}
+
+/* ===== ფოტოების არჩევა ===== */
+.cover-empty,
+.cover-add {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 130px;
+    border: 1px dashed #c5ccd8;
+    border-radius: 8px;
+    background: #fafbfd;
+    color: #5b6675;
+    font: inherit;
+    cursor: pointer;
+}
+
+.cover-empty .anticon,
+.cover-add .anticon {
+    font-size: 26px;
+}
+
+.cover-empty:hover,
+.cover-add:hover {
+    border-color: #2f6fed;
+    color: #2f6fed;
+}
+
+.cover-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+}
+
+.cover-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.cover-image {
+    position: relative;
+}
+
+.cover-image img {
+    display: block;
+    width: 100%;
+    height: 100px;
+    border: 1px solid #eceff4;
+    border-radius: 8px;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+.cover-image .ant-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+}
+
+.cover-hint {
+    margin-top: 6px;
+    color: #d48806;
+    font-size: 12px;
+}
+
+/* ===== მედია ===== */
+.media-filters {
+    margin-bottom: 16px;
+}
+
+.media-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.media-ext-tag.ant-tag-checkable:not(.ant-tag-checkable-checked) {
+    border: 1px solid #dfe3ea;
+}
+
+.media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 14px;
+}
+
+.media-item {
+    overflow: hidden;
+    border: 1px solid #e8ebf0;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.media-item:hover {
+    border-color: #9dbcf7;
+}
+
+.media-item.is-checked {
+    border-color: #2f6fed;
+    box-shadow: 0 0 0 1px #2f6fed;
+}
+
+.media-preview {
+    position: relative;
+    display: block;
+    height: 130px;
+    background: #f4f6fa;
+    cursor: pointer;
+}
+
+.media-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.media-preview .ant-checkbox-wrapper {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+}
+
+.media-ext {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(16, 28, 44, 0.75);
+    color: #fff;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.media-info {
+    padding: 8px 10px;
+}
+
+.media-name,
+.media-meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.media-name {
+    font-weight: 600;
+}
+
+.media-meta {
+    color: rgba(0, 0, 0, 0.45);
+    font-size: 12px;
+}
+
+.media-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+}
+
+.media-pagination.ant-pagination {
+    margin-top: 16px;
+}
+
+.media-modal {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.media-modal-upload {
+    margin-bottom: 12px;
+}
+
+.media-modal-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 2px;
+}
+
+/* ===== პროდუქტის ოფშენები ===== */
+.attr-list,
+.pick-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.attr-list {
+    margin-top: 12px;
+}
+
+.attr-item,
+.pick-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #e8ebf0;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: #fff;
+}
+
+.pick-item:hover {
+    border-color: #9dbcf7;
+}
+
+.pick-item.is-checked {
+    border-color: #2f6fed;
+    background: #f2f6ff;
+}
+
+.pick-item > .ant-checkbox-wrapper,
+.pick-item > label {
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+}
+
+.pick-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.attr-swatch {
+    display: inline-block;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #d9dee7;
+    border-radius: 8px;
+}
+
+.attr-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.attr-price {
+    width: 130px !important;
+}
+
+.drawer-tools {
+    margin-bottom: 14px;
+}
+
+.drawer-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.pick-loading {
+    padding: 8px;
+    color: rgba(0, 0, 0, 0.45);
+    text-align: center;
+}
+
+/* ===== ოფშენების გვერდები ===== */
+.option-preview {
+    margin-bottom: 16px;
+}
+
+.color-preview {
+    height: 60px;
+    margin-bottom: 16px;
+    border: 1px solid #d9dee7;
+    border-radius: 8px;
+}
+
+.row-editing > td {
+    background: #f2f6ff !important;
+}
+
+@media (min-width: 992px) {
+    .sticky-card {
+        position: sticky;
+        top: 80px;
+    }
+}
+
+/* ===== შეკვეთა ===== */
+.order-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.order-product {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.order-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.order-file {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px;
+    border: 1px solid #e1e5ec;
+    border-radius: 8px;
+    color: rgba(0, 0, 0, 0.65);
+    font-size: 11px;
+}
+
+.order-file:hover {
+    border-color: #2f6fed;
+}
+
+.order-file img {
+    width: 72px;
+    height: 72px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.order-file.is-large {
+    padding: 8px;
+    font-size: 12px;
+}
+
+.order-file.is-large img {
+    width: 150px;
+    height: 150px;
+}
+
+.order-file-group + .order-file-group {
+    margin-top: 16px;
+}
+
+.order-file-group > strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+/* ===== მენიუს ხე (react-nestable) ===== */
+.nestable {
+    position: relative;
+}
+
+.nestable .nestable-list {
+    margin: 0;
+    padding: 0 0 0 28px;
+    list-style: none;
+}
+
+.nestable > .nestable-list {
+    padding: 0;
+}
+
+.nestable-item,
+.nestable-item-copy {
+    position: relative;
+    margin-top: 8px;
+    list-style: none;
+}
+
+.nestable-item:first-child {
+    margin-top: 0;
+}
+
+.nestable-item .nestable-list {
+    margin-top: 8px;
+}
+
+.nestable-item.is-dragging .nestable-list {
+    pointer-events: none;
+}
+
+.nestable-item.is-dragging * {
+    opacity: 0;
+}
+
+.nestable-item.is-dragging::before {
+    position: absolute;
+    inset: 0;
+    border: 1px dashed #2f6fed;
+    border-radius: 8px;
+    background: #eaf1ff;
+    content: "";
+}
+
+.nestable-drag-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    pointer-events: none;
+}
+
+.nestable-drag-layer > .nestable-list {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #e1e5ec;
+    border-radius: 8px;
+    background: #fff;
+    cursor: grab;
+}
+
+.menu-item:hover {
+    border-color: #2f6fed;
+}
+
+.menu-item.is-editing {
+    border-color: #2f6fed;
+    background: #f2f6ff;
+}
+
+.menu-item-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-width: 0;
+}
+
+.menu-item-actions {
+    flex: none;
+}
+
+/* ქვემენიუს მქონე ელემენტი არ იშლება, სანამ შიგთავსი აქვს */
+.nestable-item--with-children > .nestable-item-name .ant-btn-dangerous {
+    display: none;
+}
+
+@media (max-width: 576px) {
+    .app-content {
+        padding: 12px;
+    }
+
+    .app-header {
+        padding: 0 10px !important;
+    }
+
+    .header-search {
+        max-width: 170px;
+    }
+
+    .attr-item {
+        flex-wrap: wrap;
+    }
+}
+
+/* მობილურზე ბარათის სათაური და ღილაკები ცალკე ხაზებზე გადადის */
+@media (max-width: 575px) {
+    .ant-card-head-wrapper {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-block: 10px;
+    }
+
+    .ant-card-head-title {
+        flex: 1 1 auto;
+        overflow: visible;
+        white-space: normal;
+    }
+}

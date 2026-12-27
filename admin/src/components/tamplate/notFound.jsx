@@ -1,24 +1,14 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import { Button, Result } from "antd";
 
-const NotFound = () => {
-  return(
-      <div style={{marginTop:"20%"}}>
-          <div className="row h-100">
-              <div className="col-sm-10 col-md-8 col-lg-6 mx-auto d-table h-100">
-                  <div className="d-table-cell align-middle">
+const NotFound = () => (
+    <Result
+        status="404"
+        title="404"
+        subTitle="გვერდი ვერ მოიძებნა."
+        extra={<Link to="/dashboard"><Button type="primary">მთავარ გვერდზე დაბრუნება</Button></Link>}
+    />
+);
 
-                      <div className="text-center">
-                          <h1 className="display-1 fw-bold">404</h1>
-                          <p className="h1">Page not found.</p>
-                          <p className="h2 fw-normal mt-3 mb-4">The page you are looking for might have been
-                              removed.</p>
-                          {/*<a href="dashboard-default.html" className="btn btn-primary btn-lg">Return to website</a>*/}
-                      </div>
-
-                  </div>
-              </div>
-          </div>
-      </div>
-  )
-}
 export default NotFound;

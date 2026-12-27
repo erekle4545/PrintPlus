@@ -1,26 +1,22 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
+import { Layout as AntLayout } from "antd";
 import SidebarNav from "../tamplate/sidebarNav";
 import TopNav from "../tamplate/topNav";
 import Footer from "../tamplate/footer";
 
 const Layout = () => {
     return (
-        <div className="wrapper">
+        <AntLayout className="app-shell">
             <SidebarNav />
-
-            <div className="main">
+            <AntLayout className="app-main">
                 <TopNav />
-
-                {/*<main className="content">*/}
-                    <div className="container-fluid">
-                        <Outlet />
-                    </div>
-                {/*</main>*/}
-
+                <AntLayout.Content className="app-content">
+                    <Outlet />
+                </AntLayout.Content>
                 <Footer />
-            </div>
-        </div>
+            </AntLayout>
+        </AntLayout>
     );
 };
 

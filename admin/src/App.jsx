@@ -1,7 +1,4 @@
 import React from "react";
-import "./css/App.css";
-import "./css/media.css";
-import "./css/nesttable.css";
 
 import useAuth from "./store/hooks/http/useAuth";
 import useGlobalRequestLang from "./store/hooks/global/useGlobalRequestLang";

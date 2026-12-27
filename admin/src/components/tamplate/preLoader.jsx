@@ -1,13 +1,6 @@
 import React from "react";
+import { Spin } from "antd";
 
-const PreLoader = () => {
-  return(
-      <>
-          <div className="splash active">
-              <div className="splash-icon"></div>
-          </div>
-      </>
-  )
-}
+const PreLoader = () => <Spin fullscreen size="large" />;
 
 export default PreLoader;

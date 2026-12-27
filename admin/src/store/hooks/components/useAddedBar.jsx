@@ -1,113 +1,97 @@
-import React, {useContext, useEffect, useState} from 'react';
-import {Link, useParams} from "react-router-dom";
-import Fab from "@mui/material/Fab";
-import EditIcon from "@mui/icons-material/Edit";
-import {deleteAlert, errorAlerts} from "../global/useAlert";
-import DeleteIcons from "@mui/icons-material/Delete";
-import AddIcon from "@mui/icons-material/Add";
-// My Hooks imported
+import React, { useContext, useEffect, useState } from 'react';
+import { Link, useParams } from "react-router-dom";
+import { Button, Card, Empty, Spin, Typography } from 'antd';
+import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { deleteAlert, requestErrorAlert } from "../global/useAlert";
 import useHttp from "../http/useHttp";
-import {Context} from "../../context/context";
-const UseAddedBar = ({name,getUrl,deleteUrl}) => {
-    // hooks
-    let params = useParams();
-    let http = useHttp();
-    //Context
-    let {state} = useContext(Context);
-    // States
-    const [loadingBar,setLoadingBar] = useState(false);
-    const [pageBarData,setPageBarData] = useState([]);
+import { Context } from "../../context/context";
 
-    // Get Data
+const UseAddedBar = ({ name, getUrl, deleteUrl }) => {
+    const params = useParams();
+    const http = useHttp();
+    const { state } = useContext(Context);
+    const [loadingBar, setLoadingBar] = useState(false);
+    const [pageBarData, setPageBarData] = useState([]);
+
     const getDataPageBar = () => {
-        setLoadingBar(true)
-        http.get(getUrl+'/',{
-            params:{
-                language_id:state.form_active_lang.activeLangId?state.form_active_lang.activeLangId:1
+        setLoadingBar(true);
+        http.get(getUrl + '/', {
+            params: {
+                language_id: state.form_active_lang.activeLangId ? state.form_active_lang.activeLangId : 1
             }
-        }).then((response)=>{
-            if(response.status === 200){
-                setPageBarData(response.data.data)
-                //resets()
+        }).then((response) => {
+            if (response.status === 200) {
+                setPageBarData(response.data.data ?? []);
             }
-        }).catch(err=>{
-            console.log(err.response)
-        }).finally(()=>{
-            setLoadingBar(false)
+        }).catch((err) => {
+            console.error(err);
+        }).finally(() => {
+            setLoadingBar(false);
         });
-    }
-    // Delete Data
-    const deletePage = (id) => {
-        http.delete(deleteUrl+'/'+id).then((response)=>{
-            if(response.status === 200){
-                setPageBarData(pageBarData.filter(e=>e.id !== id))
-            }
-        }).catch(err => {
-            console.log(err.response)
-            errorAlerts(err.response.status,err.response.statusText,err.response.data.errors)
-        })
-    }
+    };
 
-    useEffect(()=>{
-        getDataPageBar()
-    },[state.form_active_lang,params.id])
+    const deletePage = (id) => http.delete(deleteUrl + '/' + id).then((response) => {
+        if (response.status === 200) {
+            setPageBarData((prev) => prev.filter((e) => e.id !== id));
+        }
+    }).catch(requestErrorAlert);
 
-  return(<>
-          <div className="card-header " style={{borderBottom:"1px dashed #a2a2a2"}} >
-              <div className="row p-2" >
-                  <div className='col-12  align-middle'>
-                      <h5 className="card-title mb-0 pt-2"> ბოლოს დამატებული</h5>
-                  </div>
-              </div>
-          </div>
-          <div className='added_page_side p-3 '>
-          {loadingBar?<p className='text-center p-5'>Loading Pages List...</p>:<ul className="added_page_class_list p-0">
-              {pageBarData.length > 0?
-                  pageBarData.map((item,index)=>{
-                      let addedtime = item.info? new Date(item.info.created_at):'';
-                      if(item.info){
-                          return <li key={index}>
-                              <div className="row">
-                                  <div className='col-6 text-start font_form_text'>
-                                      {item.info?<><h5 className=''>{item.info&&item.info.title}</h5>{params.id==item.info[name+'_id']?<span className='text-success font-weight-bold'>რედაქტირების პროცესში</span>:<span className={'text-green font-wdight-bold'}>{addedtime.toDateString()}</span>}</>:<span className='font-weight-bold text-danger'>სათარგმნი</span>}
-                                  </div>
-                                  <div className='col-6 text-end justify-content-between '>
-                                      {params.id!=item.info[name+'_id']&&<Link to={`/${name}/edit/`+item.id} >
-                                          <Fab   color="primary" aria-label="add" size={'small'} style={{zIndex:'8'}}>
-                                              <EditIcon />
-                                          </Fab>
-                                      </Link>}
-                                      <Fab style={{zIndex:'8'}} disabled={params.id==item.id&&'disabled'} onClick={()=>deleteAlert(item.id,deletePage)} color="error" aria-label="add" size={'small'}>
-                                          <DeleteIcons />
-                                      </Fab>
-                                  </div>
-                              </div>
-                          </li>
-                      }else{
-                          return <li key={index}>
-                              <div className="row">
-                                  <div className='col-7 text-start font_form_text'>
-                                      <span className='font-weight-bold '>არ არის ნათარგმნი</span>
-                                      <p>არჩეული ენა: {state.form_active_lang.code}{params.id==item.id&&<p className='text-success '>რედაქტირების პროცესში</p>}</p>
-                                  </div>
-                                  <div className='col-5 text-end justify-content-between '>
-                                      {params.id!=item.id&&<Link to={`/${name}/edit/`+item.id} >
-                                          <Fab  style={{zIndex:'8'}} color="primary" aria-label="add" size={'small'} z-index={2}>
-                                              <AddIcon />
-                                          </Fab>
-                                      </Link>}
-                                      <Fab style={{zIndex:'8'}} disabled={params.id==item.id&&'disabled'} onClick={()=>deleteAlert(item.id,deletePage)} color="error" aria-label="add" size={'small'}>
-                                          <DeleteIcons />
-                                      </Fab>
-                                  </div>
-                              </div>
-                          </li>
-                      }
-                  })
-                  :<h6 className={'text-center text_font p-3'}>სია ცარიელია</h6>}
-          </ul>}
-      </div>
-  </>)
-}
+    useEffect(() => {
+        getDataPageBar();
+    }, [state.form_active_lang, params.id]);
+
+    const renderItem = (item) => {
+        const editing = String(params.id) === String(item.info ? item.info[name + '_id'] ?? item.id : item.id);
+
+        return (
+            <li key={item.id} className="side-list-item">
+                <div className="side-list-text">
+                    <Typography.Text strong ellipsis={{ tooltip: true }}>
+                        {item.info ? item.info.title ?? item.info.name : 'არ არის ნათარგმნი'}
+                    </Typography.Text>
+                    {editing
+                        ? <Typography.Text type="success">რედაქტირების პროცესში</Typography.Text>
+                        : (
+                            <Typography.Text type="secondary">
+                                {item.info
+                                    ? new Date(item.info.created_at).toDateString()
+                                    : `არჩეული ენა: ${state.form_active_lang.code ?? ''}`}
+                            </Typography.Text>
+                        )}
+                </div>
+                {!editing && (
+                    <Link to={`/${name}/edit/` + item.id}>
+                        <Button
+                            size="small"
+                            tabIndex={-1}
+                            icon={item.info ? <EditOutlined /> : <PlusOutlined />}
+                            aria-label={item.info ? 'რედაქტირება' : 'თარგმნა'}
+                        />
+                    </Link>
+                )}
+                <Button
+                    size="small"
+                    danger
+                    disabled={editing}
+                    icon={<DeleteOutlined />}
+                    aria-label="წაშლა"
+                    onClick={() => deleteAlert(item.id, deletePage)}
+                />
+            </li>
+        );
+    };
+
+    return (
+        <Card size="small" title="ბოლოს დამატებული">
+            {loadingBar && <div className="center-box"><Spin /></div>}
+            {!loadingBar && !pageBarData.length && (
+                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="სია ცარიელია" />
+            )}
+            {!loadingBar && pageBarData.length > 0 && (
+                <ul className="side-list">{pageBarData.map(renderItem)}</ul>
+            )}
+        </Card>
+    );
+};
 
 export default UseAddedBar;

@@ -27,10 +27,9 @@ export default function TipTapEditor({ content, onChange, placeholder = "Start t
 
     return (
         <div style={{
-            border: "1px solid #ddd",
-            borderRadius: "10px",
+            border: "1px solid #d9d9d9",
+            borderRadius: "8px",
             overflow: "hidden",
-            boxShadow: "0 3px 12px rgba(0,0,0,0.05)",
         }}>
             <JoditEditor
                 ref={editor}
