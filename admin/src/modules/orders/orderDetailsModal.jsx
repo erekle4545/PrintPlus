@@ -338,7 +338,7 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
 
                     <Card size="small" title="პროდუქტები">
                         <Table
-                            rowKey={(item, index) => item.id ?? index}
+                            rowKey="id"
                             size="small"
                             columns={productColumns}
                             dataSource={items}

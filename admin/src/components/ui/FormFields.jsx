@@ -80,6 +80,8 @@ export const DateField = ({ control, name, label, rules }) => (
                         value={parsed?.isValid() ? parsed : null}
                         onBlur={field.onBlur}
                         onChange={(value) => field.onChange(value ? value.format('YYYY-MM-DD') : '')}
+                        // Enter თარიღს ადასტურებს და ფორმას არ აგზავნის
+                        onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
                     />
                 </FieldBlock>
             );
