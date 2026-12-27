@@ -1,0 +1,39 @@
+ssh root@31.97.38.2
+Laravel4545@
+
+
+
+phpmyadmin: 
+Username: shop_user
+Password: Laravel4545@
+address: http://31.97.38.2/phpmyadmin
+
+
+server
+nano /etc/fail2ban/jail.local
+
+[sshd]
+enabled = true
+maxretry = 3
+bantime = 3600
+findtime = 600
+
+systemctl restart fail2ban
+
+
+ips ganblokva
+
+fail2ban-client status sshd
+fail2ban-client set sshd unbanip შენი.IP.აქ
+
+
+web application firewall
+
+Laravel4545@
+
+ვპს პაროლი
+user:root , password: R7qM2#Zp@9KxA4L
+--------------
+printplus_db
+dbUser:printplus
+password:R7qM2#Zp@9KxA4L
