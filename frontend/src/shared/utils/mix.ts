@@ -20,10 +20,12 @@ export function generateSlug(slug: string, id: number | null, type: string): str
 
 
 /**
- * link of a menu item: to its category or to its page
+ * link of a menu item: its own one, to its category or to its page
  * @param item
  */
 export function getMenuItemSlug(item: MenuItem): string {
+    if (item.meta?.custom_link) return item.info?.slug ?? '';
+
     return item.category_id
         ? generateSlug(item.info?.slug, item.category_id, 'c')
         : generateSlug(item.info?.slug, item.page_id, 'p');
@@ -50,4 +52,13 @@ export function LanguageArr(lang: string): number {
     }
 
     return 1; // default ka
+}
+
+
+/**
+ * address of another site; without "https://" the browser would look for it inside this site
+ * @param url
+ */
+export function externalUrl(url: string): string {
+    return /^https?:\/\//i.test(url) ? url : `https://${url.replace(/^\/+/, '')}`;
 }

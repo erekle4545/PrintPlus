@@ -43,8 +43,6 @@ export default function MobileMenu({ items, onClose }: MobileMenuProps) {
     };
 
     const renderMenuItem = (item: MenuItem) => {
-        if (!item.active) return null;
-
         const hasChildren = item.children && item.children.length > 0;
         const isExpanded = expandedItems.has(item.id);
         const menuLink = getMenuItemSlug(item);
@@ -105,8 +103,6 @@ export default function MobileMenu({ items, onClose }: MobileMenuProps) {
     };
 
     const renderSubMenuItem = (item: MenuItem) => {
-        if (!item.active) return null;
-
         const menuLink = getMenuItemSlug(item);
 
         return (

@@ -27,6 +27,11 @@ class UpdateMenuRoutes
      */
     public function handle(MenuChanged $event)
     {
-        Artisan::call('routes:generate', []);
+        // The menu is already saved: a problem here must not look like a failed save
+        try {
+            Artisan::call('routes:generate', []);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 }

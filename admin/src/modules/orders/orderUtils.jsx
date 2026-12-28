@@ -24,6 +24,16 @@ export const statusOptions = (statuses) => Object.entries(statuses ?? {}).map(([
     label: `${status.icon ?? ''} ${status.name}`.trim(),
 }));
 
+const transactionStatuses = {
+    pending: 'მოლოდინში',
+    processing: 'მიმდინარეობს',
+    completed: 'დასრულებულია',
+    failed: 'ვერ განხორციელდა',
+    cancelled: 'გაუქმებულია',
+};
+
+export const transactionStatus = (status) => transactionStatuses[status] ?? status;
+
 export const formatPrice = (price) => `${(parseFloat(price) || 0).toFixed(2)} ₾`;
 
 export const formatDate = (value, month = 'long') => {

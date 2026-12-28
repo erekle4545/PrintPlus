@@ -6,9 +6,9 @@ import useHttp from "../../store/hooks/http/useHttp";
 import toast from "../../components/ui/feedback";
 import { FieldBlock } from "../../components/ui/FormFields";
 import OrderPrint, { printStyles } from "./OrderPrint";
-import { formatDate, formatPrice, statusOptions, toList } from "./orderUtils";
+import { formatDate, formatPrice, statusOptions, toList, transactionStatus } from "./orderUtils";
 
-const paymentColors = { pending: 'gold', paid: 'green', failed: 'red', partially_refunded: 'cyan' };
+const paymentColors = { pending: 'gold', paid: 'green', failed: 'red', partially_refunded: 'cyan', refunded: 'default' };
 const transactionColors = { pending: 'gold', processing: 'cyan', completed: 'green', failed: 'red' };
 
 const FileLink = ({ cover, index, large }) => (
@@ -47,7 +47,7 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
             if (response.data.success) {
                 setStatusCheckResult({
                     type: 'success',
-                    message: `სტატუსი: ${response.data.transaction?.status}`,
+                    message: `სტატუსი: ${transactionStatus(response.data.transaction?.status)}`,
                     transaction: response.data.transaction,
                 });
                 onOrderUpdate?.(order.id);
@@ -179,7 +179,7 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
                 />
             ),
         },
-        { key: 'method', label: 'გადახდის მეთოდი', children: order.payment_method },
+        { key: 'method', label: 'გადახდის მეთოდი', children: payment.payment_method_name || order.payment_method },
     ];
 
     const transactionColumns = [
@@ -190,7 +190,7 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
             render: (type) => <Tag color={type === 'payment' ? 'blue' : 'default'}>{type === 'payment' ? 'გადახდა' : 'დაბრუნება'}</Tag>,
         },
         { title: 'თანხა', dataIndex: 'amount', render: (value) => <strong>{formatPrice(value)}</strong> },
-        { title: 'სტატუსი', dataIndex: 'status', render: (value) => <Tag color={transactionColors[value]}>{value}</Tag> },
+        { title: 'სტატუსი', dataIndex: 'status', render: (value) => <Tag color={transactionColors[value]}>{transactionStatus(value)}</Tag> },
         { title: 'თარიღი', render: (_, item) => formatDate(item.completed_at || item.initiated_at) },
         {
             title: 'აღწერა',
@@ -218,13 +218,13 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
                             />
                         </Tooltip>
                     )}
-                    {item.type === 'payment' && item.status === 'completed' && (
+                    {item.type === 'payment' && item.status === 'completed' && item.refundable_amount > 0 && (
                         <Tooltip title="თანხის დაბრუნება">
                             <Button
                                 size="small"
                                 icon={<UndoOutlined />}
                                 aria-label="თანხის დაბრუნება"
-                                onClick={() => setRefund({ transaction: item, amount: parseFloat(item.amount), reason: '' })}
+                                onClick={() => setRefund({ transaction: item, amount: item.refundable_amount, reason: '' })}
                             />
                         </Tooltip>
                     )}
@@ -399,13 +399,13 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
                         <FieldBlock
                             label="დასაბრუნებელი თანხა"
                             htmlFor="refund-amount"
-                            extra={`მაქსიმუმ: ${formatPrice(refund.transaction.amount)}`}
+                            extra={`მაქსიმუმ: ${formatPrice(refund.transaction.refundable_amount)}`}
                         >
                             <InputNumber
                                 id="refund-amount"
                                 style={{ width: '100%' }}
                                 min={0.01}
-                                max={parseFloat(refund.transaction.amount)}
+                                max={refund.transaction.refundable_amount}
                                 step={0.01}
                                 precision={2}
                                 suffix="₾"

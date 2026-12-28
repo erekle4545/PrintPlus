@@ -5,12 +5,14 @@ import UseAddedBar from "../../store/hooks/components/useAddedBar";
 import TipTapEditor from "../../components/TipTapEditor/TipTapEditor.jsx";
 import EntityForm, { FormColumns, SwitchRow } from "../../components/ui/EntityForm";
 import { FieldBlock, requiredName, requiredSlug, SelectField, TextField } from "../../components/ui/FormFields";
+import MenuSwitch from "../../components/ui/MenuSwitch";
 import useEntityForm from "../../components/ui/useEntityForm";
 
 const defaults = { title: '', slug: '', page_id: '' };
 
 const CreateCategory = () => {
     const [inMenu, setInMenu] = useState(true);
+    const [menuType, setMenuType] = useState(1);
 
     const form = useEntityForm({
         resource: 'category',
@@ -23,7 +25,7 @@ const CreateCategory = () => {
             keywords: data.info?.keywords,
             page_id: data.page_id,
         }),
-        getPayload: () => ({ assign_page: inMenu ? 1 : 0, data: '0' }),
+        getPayload: () => ({ assign_page: inMenu ? 1 : 0, menu_type: menuType, data: '0' }),
     });
     const { control, lang, options, setValue } = form;
 
@@ -33,7 +35,14 @@ const CreateCategory = () => {
             title={translate(form.id ? 'editCategory' : 'addCategory', lang)}
             switches={
                 <>
-                    <SwitchRow id="toMenuSwitch" label="In Menu" disabled={form.id} checked={inMenu} onChange={setInMenu} />
+                    <MenuSwitch
+                        isEdit={Boolean(form.id)}
+                        checked={inMenu}
+                        onChange={setInMenu}
+                        position={menuType}
+                        onPosition={setMenuType}
+                        positions={options.menuPositions}
+                    />
                     <SwitchRow id="toAction" label="Status" checked={form.status} onChange={form.setStatus} />
                 </>
             }

@@ -7,6 +7,7 @@ import TipTapEditor from "../../components/TipTapEditor/TipTapEditor.jsx";
 import EntityForm, { FormColumns, SwitchRow } from "../../components/ui/EntityForm";
 import { FieldBlock, requiredName, requiredSlug, SelectField, TextField } from "../../components/ui/FormFields";
 import SeoFields, { contentTabs } from "../../components/ui/SeoFields";
+import MenuSwitch from "../../components/ui/MenuSwitch";
 import useEntityForm from "../../components/ui/useEntityForm";
 
 const defaults = { title: '', slug: '', description: '', template_id: '' };
@@ -14,6 +15,7 @@ const defaults = { title: '', slug: '', description: '', template_id: '' };
 const CreatePage = () => {
     const [tab, setTab] = useState('main');
     const [inMenu, setInMenu] = useState(true);
+    const [menuType, setMenuType] = useState(1);
     const [showHomePage, setShowHomePage] = useState(false);
 
     const form = useEntityForm({
@@ -29,7 +31,7 @@ const CreatePage = () => {
             description: data.info?.description,
             template_id: data.template_id,
         }),
-        getPayload: () => ({ assign_page: inMenu ? 1 : 0, show_home_page: showHomePage, type: 0 }),
+        getPayload: () => ({ assign_page: inMenu ? 1 : 0, menu_type: menuType, show_home_page: showHomePage, type: 0 }),
         onLoad: (data) => setShowHomePage(parseInt(data.show_home_page) === 1),
     });
     const { control, lang, options, setValue } = form;
@@ -43,7 +45,14 @@ const CreatePage = () => {
             onTabChange={setTab}
             switches={
                 <>
-                    <SwitchRow id="toMenuSwitch" label="In Menu" disabled={form.id} checked={inMenu} onChange={setInMenu} />
+                    <MenuSwitch
+                        isEdit={Boolean(form.id)}
+                        checked={inMenu}
+                        onChange={setInMenu}
+                        position={menuType}
+                        onPosition={setMenuType}
+                        positions={options.menuPositions}
+                    />
                     <SwitchRow id="toAction" label="Status" checked={form.status} onChange={form.setStatus} />
                 </>
             }

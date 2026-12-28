@@ -6,6 +6,7 @@ import { Context } from "../../store/context/context";
 import useHttp from "../../store/hooks/http/useHttp";
 import topNavLangData from '../../language/langs/topNavLang.json';
 import LangFlag from "../ui/LangFlag";
+import { RouteLinks } from "../../store/hooks/useRouteLinks";
 
 const defaultLang = 'GE';
 
@@ -66,8 +67,8 @@ const TopNav = () => {
 
     const settingsMenu = {
         items: [
-            { key: 'profile', icon: <UserOutlined />, label: 'პროფილი' },
-            { key: 'settings', icon: <ToolOutlined />, label: 'პარამეტრები' },
+            { key: 'profile', icon: <UserOutlined />, label: 'პროფილი', onClick: () => navigate(`/${RouteLinks.profile}`) },
+            { key: 'settings', icon: <ToolOutlined />, label: 'პარამეტრები', onClick: () => navigate(`/${RouteLinks.editSettings}`) },
             { type: 'divider' },
             { key: 'logout', icon: <LogoutOutlined />, label: 'გასვლა', danger: true, onClick: logout },
         ],

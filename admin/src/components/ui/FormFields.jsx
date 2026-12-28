@@ -21,25 +21,25 @@ export const FieldBlock = ({ label, error, required, extra, htmlFor, children })
 const isRequired = (rules) => Boolean(rules?.required);
 
 /** ტექსტური ველი. onValue – მნიშვნელობის ცვლილებისას დამატებითი ქმედება (მაგ. slug-ის გენერაცია) */
-export const TextField = ({ control, name, label, rules, placeholder, multiline, onValue, ...inputProps }) => (
+export const TextField = ({ control, name, label, rules, placeholder, multiline, password, onValue, id = `field-${name}`, ...inputProps }) => (
     <Controller
         control={control}
         name={name}
         rules={rules}
         defaultValue=""
         render={({ field, fieldState }) => {
-            const Component = multiline ? Input.TextArea : Input;
+            const Component = multiline ? Input.TextArea : password ? Input.Password : Input;
             return (
                 <FieldBlock
                     label={label}
-                    htmlFor={`field-${name}`}
+                    htmlFor={id}
                     required={isRequired(rules)}
                     error={fieldState.error && (fieldState.error.message || 'მნიშვნელობა არასწორია')}
                 >
                     <Component
                         {...(multiline ? { autoSize: { minRows: 3, maxRows: 10 } } : {})}
                         {...inputProps}
-                        id={`field-${name}`}
+                        id={id}
                         ref={field.ref}
                         name={field.name}
                         value={field.value ?? ''}

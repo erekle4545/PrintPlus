@@ -16,7 +16,7 @@ export const revalidate = 3600;
 const TEMPLATES_WITH_PRODUCT_PAGES: number[] = [PAGE_TEMPLATES.SERVICES.id, PAGE_TEMPLATES.PRODUCTS.id];
 
 const flattenMenu = (items: MenuItem[]): MenuItem[] =>
-    items.flatMap((item) => item.active ? [item, ...flattenMenu(item.children ?? [])] : []);
+    items.flatMap((item) => [item, ...flattenMenu(item.children ?? [])]);
 
 /** Every public page reachable from the menu and the home page: "p4", "c1", "pr7" -> its path */
 async function getLanguagePages({ id: languageId, code }: SeoLanguage): Promise<Map<string, string>> {

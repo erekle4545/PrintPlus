@@ -79,6 +79,7 @@ class OrderController extends Controller
                 'type' => $transaction->type,
                 'status' => $transaction->status,
                 'amount' => (float)$transaction->amount,
+                'refundable_amount' => $transaction->getAvailableRefundAmount(),
                 'currency' => $transaction->currency,
                 'description' => $transaction->description,
                 'payment_gateway' => $transaction->payment_gateway,

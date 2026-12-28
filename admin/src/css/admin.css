@@ -24,7 +24,6 @@ body {
 .ant-card-head-title,
 .ant-modal-title,
 .ant-drawer-title,
-.ant-menu,
 .ant-tabs-tab {
     font-family: "FiraGOUPP-Medium", sans-serif;
 }
@@ -46,43 +45,126 @@ body {
     position: sticky !important;
     top: 0;
     height: 100vh;
+    border-right: 1px solid #e3e8f0;
 }
 
 .sider-inner {
     display: flex;
     flex-direction: column;
     height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
-    padding-bottom: 24px;
-    scrollbar-width: thin;
-    scrollbar-color: #33435a transparent;
+    background: #fff;
 }
 
 .sider-brand {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
+    align-items: baseline;
+    gap: 6px;
     flex: none;
     height: 60px;
-    color: #fff !important;
-    font-size: 16px;
+    padding: 0 24px;
+    border-bottom: 1px solid #e8ebf0;
+    font-family: "Jost", sans-serif;
+    font-size: 23px;
+    line-height: 59px;
     white-space: nowrap;
+}
+
+.sider-brand strong {
+    color: #1d56c9;
+    font-weight: 700;
+}
+
+.sider-brand span {
+    color: #1f2a3c;
+    font-weight: 500;
+}
+
+.sider-menu.ant-menu {
+    flex: 1;
+    min-height: 0;
+    padding: 4px 4px 16px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-inline-end: 0 !important;
+    scrollbar-width: thin;
+    scrollbar-color: #cdd5e1 transparent;
+}
+
+.sider-menu .ant-menu-item-group-title {
+    padding: 16px 20px 6px;
+}
+
+.sider-menu .ant-menu-item-selected,
+.sider-menu .ant-menu-submenu-selected > .ant-menu-submenu-title {
+    font-weight: 600;
 }
 
 .sider-user {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 4px;
-    padding: 14px 12px;
-    color: #fff;
-    text-align: center;
+    gap: 12px;
+    flex: none;
+    padding: 14px 20px;
+    border-top: 1px solid #e8ebf0;
 }
 
-.sider-user small {
-    color: rgba(255, 255, 255, 0.55);
+.sider-user:hover {
+    background: #f2f5fa;
+}
+
+.sider-user-letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #e8f0ff;
+    color: #1d56c9;
+    font-weight: 600;
+}
+
+.sider-user-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    color: #1f2a3c;
+}
+
+.sider-user-text strong {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sider-user-text small {
+    color: #66738a;
+}
+
+/* ჩაკეცილი მენიუ: სექციის სათაურის ნაცვლად გამყოფი ხაზი */
+.sider-inner.is-collapsed .sider-brand {
+    justify-content: center;
+    padding: 0;
+    font-size: 20px;
+}
+
+.sider-inner.is-collapsed .sider-user {
+    justify-content: center;
+    padding: 14px 0;
+}
+
+.sider-inner.is-collapsed .ant-menu-item-group-title {
+    height: 1px;
+    margin: 8px 16px;
+    padding: 0;
+    overflow: hidden;
+    background: #e8ebf0;
+}
+
+.sider-inner.is-collapsed .ant-menu-item-group:first-child .ant-menu-item-group-title {
+    display: none;
 }
 
 .app-header {
@@ -612,6 +694,45 @@ body {
 }
 
 /* ===== მენიუს ხე (react-nestable) ===== */
+.menu-place + .menu-place {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e8ebf0;
+}
+
+.menu-place-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.menu-place-head h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.menu-place-head h3 span,
+.menu-place-head p,
+.menu-place-empty {
+    color: #667085;
+    font-weight: 400;
+}
+
+.menu-place-head p {
+    margin: 2px 0 0;
+    font-size: 13px;
+}
+
+.menu-place-empty {
+    padding: 12px;
+    border: 1px dashed #d0d5dd;
+    border-radius: 8px;
+    text-align: center;
+}
+
 .nestable {
     position: relative;
 }

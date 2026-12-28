@@ -7,7 +7,7 @@ import { Select } from 'antd';
  */
 const EntitySelect = ({ value, options = [], ...rest }) => {
     const empty = value === null || value === undefined || value === '';
-    const matched = empty ? undefined : options.find((item) => String(item.value) === String(value));
+    const matched = empty ? undefined : options.flatMap((item) => item.options ?? item).find((item) => String(item.value) === String(value));
 
     return (
         <Select

@@ -1,1 +1,129 @@
-<?phpnamespace App\Http\Controllers\API\Admin;use App\Helpers\Core\Multitenant;use App\Models\Core\Page;use Complex\Exception;use DB;use App\Http\Controllers\Controller;use App\Http\Resources\MenuResource;use App\Events\Menu\MenuChanged;use App\Models\Core\Menu;use App\Http\Requests\StoreMenuRequest;use App\Http\Requests\UpdateMenuRequest;use App\Models\Core\MenuLanguage;use Illuminate\Http\Request;use Illuminate\Support\Facades\Cache;class MenuController extends Controller{    /**     * Display a listing of the resource.     *     * @return \Illuminate\Http\Response     */    public function index(Request $request)    {        $model = Multitenant::getModel('Menu');            if ($request->options) {                $options = [];                $editingMenu = null;                if ($request->id) {                    $editingMenu = Multitenant::getModel('Menu')::withDepth()->find($request->id);                }                $traverse = function ($collection, $parent = null) use (&$traverse, &$menus, $editingMenu) {                    foreach ($collection as $key => $menu) {                        $menu['value'] = $menu->id;                        $menu['label'] = $menu->info['title'];                        $menu['children'] = $menu->children;                        if (!is_null($editingMenu)) {                            $menu['disabled'] = $menu->id >= $editingMenu->id;                        }                        if ($menu->children) {                            if ($menu->children->count() === 0) {                                unset($menu->children);                            } else {                                $traverse($menu->children, $menu);                            }                        }                    }                };                $menu = $model::with(['info' => function ($query) use ($request) {                    $query->where('language_id', $request->language_id);                }, 'info'])->orderBy('order', 'asc')->getModels()->get()->toTree();                $traverse($menu);                return new MenuResource($menu);            }        return new MenuResource($menu = $model::with(['info' => function ($query) use ($request) {            $query->where('language_id', $request->language_id?:1);        },])->orderBy('order', 'asc')->withDepth()->get()->toTree());    }    /**     * Store a newly created resource in storage.     * @param  \App\Http\Requests\StoreMenuRequest  $request     * @return \Illuminate\Http\Response     */    public function store(StoreMenuRequest $request)    {        if ($request->has_custom_link === true) {            return $this->storeCutomMenu($request);        }        DB::beginTransaction();        try {            if ($request->id) {                $menu = Menu::findOrFail($request->id);            } else {                $menu = Menu::Create([                    'active'    => $request->active,                    'page_id'   => $request->page_id,                    'type'      => $request->type,                    'dropdown'  => $request->dropdown,//                   'meta'      => [],                ]);            }            $model = MenuLanguage::query();            /**             * Collect Facebook og tags             */            $og_tags['facebook'] = [                'og' => [                    'title'         => $request->fb_og_title,                    'description'   => $request->fb_og_description,                    'url'           => $request->fb_og_url,                    'type'          => $request->fb_og_type,                ]            ];            $meta_merged = $request->meta ? array_merge($og_tags, $request->meta) : $og_tags;            $menu_lang = MenuLanguage::Create([                'menu_id'       => $menu->id,                'language_id'   => $request->language_id,                'title'         => $request->title,//              'description'   => $request->description,                'slug'          => $request->slug,                'meta'          => $meta_merged,            ]);            /**             * If parent id provided find and set as parent             */            if ($request->parent_id && $request->parent_id != $menu->parent_id) {                $parent = Menu::find($request->parent_id);                $parent->appendNode($menu);            }            if ($request->cover_id) {                /**                 * Attache covers                 */                $coverModel = Multitenant::getModel('Cover');                foreach ($request->cover_id as $key => $value) {                    $coverModel::Create([                        'file_id'        => $value,                        'coverable_type' => MenuLanguage::query(),                        'coverable_id'   => $menu_lang->id,                    ]);                }            }            // redis clear            Cache::tags(['menus'])->flush();            DB::commit();            event(new MenuChanged());            return response(['id' => $menu->id], 200)->header('Content-Type', 'application/json');        } catch (\Exception $e) {            DB::rollBack();            return response(['result' => $e->getMessage()], 500)->header('Content-Type', 'application/json');        }    }    /**     * Display the specified resource.     * @param  \App\Models\Core\Menu  $menu     * @return \Illuminate\Http\Response     */    public function show(Request $request,$id)    {        try{            $menus = Menu::with(['info'=> function ($query) use ($request){                $query->where('language_id', $request->language_id);            },'infos'])->findOrFail($id);            if(is_null($menus->info)){                 $menus = Menu::with(['info','info'])->findOrFail($id);            }        } catch (Exception $e) {            return response(['result' => 'not found'], 404)->header('Content-Type', 'application/json');        }        return new MenuResource($menus);    }    /**     * Update the specified resource in storage.     * @param  \App\Http\Requests\UpdateMenuRequest  $request     * @param  \App\Models\Core\Menu  $menu     * @return \Illuminate\Http\Response     */    public function update(UpdateMenuRequest $request, Menu $menu,$id)    {        $model = Multitenant::getModel('Menu');        try {            //Find Menu            $menu =$model::with(['info' => function ($query) use ($request) {                $query->where('language_id', $request->language_id);            }, 'info.covers'])->findOrFail($id);            $menu->active   = $request->active;            $menu->page_id  = $request->page_id;            $menu->type     = $request->type;            $menu->dropdown = $request->dropdown;            $meta = $menu->meta;            $meta['custom_link'] = false;            if ($request->has_custom_link === true) {                $meta['custom_link'] = true;            }            if ($request->parent_id) {                $menu->parent_id = $request->parent_id;            } else {                $menu->makeRoot();            }            $menu->meta = $meta;            $menu->save();            //Remove covers//            $coverModel = Multitenant::getModel('Cover');//            $coverModel::where('coverable_type', Multitenant::getModel('MenuLanguage'))->where('coverable_id', $menu->info->id)->delete();            /**             * Attache covers             *///            if ($request->cover_id) {//                foreach ($request->cover_id as $key => $value) {//                    $coverModel::Create([//                        'file_id'        => $value,//                        'coverable_type' => Multitenant::getModel('MenuLanguage'),//                        'coverable_id'   => $menu->info->id,//                    ]);//                }//            }            //Update menu language            if (!is_null($menu->info)) {                /**                 * Collect Facebook og tags                 */                $og_tags['facebook'] = [                    'og' => [                        'title'         => $request->fb_og_title,                        'description'   => $request->fb_og_description,                        'url'           => $request->fb_og_url,                        'type'          => $request->fb_og_type,                    ]                ];                $meta_merged = $request->meta ? array_merge($og_tags, $request->meta) : $og_tags;                $menu->info->title = $request->title;                $menu->info->description = $request->description;                $menu->info->slug = $request->slug;                $menu->info->meta = $meta_merged;                $menu->info->save();            }else {                $og_tags['facebook'] = [                    'og' => [                        'title'         => $request->fb_og_title,                        'description'   => $request->fb_og_description,                        'url'           => $request->fb_og_url,                        'type'          => $request->fb_og_type,                    ]                ];                $meta_merged = $request->meta ? array_merge($og_tags, $request->meta) : $og_tags;                MenuLanguage::Create([                    'menu_id'       => $menu->id,                    'language_id'   => $request->language_id,                    'title'         => $request->title,//                  //'description'   => $request->description,                    'slug'          => $request->slug,                    'meta'          => $meta_merged,                ]);            }            Cache::tags(['menus'])->flush();            event(new MenuChanged());            return new MenuResource($menu);        } catch (Exception $e) {            return response(['result' => 'not found'], 404)->header('Content-Type', 'application/json');        }    }    /**     * Remove the specified resource from storage.     *     * @param  \App\Models\Core\Menu  $menu     * @return \Illuminate\Http\Response     */    public function destroy(Request $request, $id)    {        Cache::tags(['menus'])->flush();        $Menus = Menu::where('id', $id)->with('infos')->first();        if ($Menus->infos->count() > 1) {            MenuLanguage::where(['menu_id' => $id, 'language_id' => intval($request->language_id)])->delete();            return response(['result' => 'Menu item deleted successfully', 'status' => 'success'], 200)->header('Content-Type', 'application/json');        } else {            MenuLanguage::where(['menu_id' => $id])->delete();            Menu::where('id', $id)->delete();            return response(['result' => 'Menu with items deleted successfully', 'status' => 'success'], 200)->header('Content-Type', 'application/json');        }         return response(['result' => 'Not Found', 'status' => 'danger'], 404)->header('Content-Type', 'application/json');    }    protected function storeCutomMenu(Request $request)    {        DB::beginTransaction();        $meta = [];        try {            if ($request->id) {                $menu = Menu::findOrFail($request->id);            } else {                $meta['custom_link'] = true;                $menu = Menu::Create([                    'active'    => $request->active,                    'page_id'   => null,                    'type'      => $request->type,                    'dropdown'  => 0,                    'meta'      => $meta,                ]);            }            $model = MenuLanguage::query();            $menu_lang = MenuLanguage::Create([                'menu_id'       => $menu->id,                'language_id'   => $request->language_id,                'title'         => $request->title,                'description'   => $request->description,                //'slug'          => preg_replace('/^\//', '', $request->slug),                'slug'          => preg_replace('/^\/+/', '', $request->slug),//              'meta'          => [],            ]);            /**             * If parent id provided find and set as parent             */            if ($request->parent_id && $request->parent_id != $menu->parent_id) {                $menuModel = Menu::query();                $parent = Menu::find($request->parent_id);                $parent->appendNode($menu);            }            DB::commit();            event(new MenuChanged());            Cache::tags(['menus'])->flush();            return response(['id' => $menu->id], 200)->header('Content-Type', 'application/json');        } catch (\Exception $e) {            DB::rollBack();            return response(['result' => $e->getMessage()], 500)->header('Content-Type', 'application/json');        }    }    /**     * [updateSortPosition description]     * @param  Request $request [description]     * @return [type]           [description]     */    public function updateSortPosition(Request $request)    {        //Make all menu items to be parent before proceeding        $menuModel = Menu::query();        $menu =Menu::get();        $menu->filter(function ($menu) {            $menu->makeRoot()->save();        });        $this->updateSort($request->pages);        Cache::tags(['menus'])->flush();        event(new MenuChanged());        return $this->index($request);    }    /**     * [updatePosition description]     * @param  Request $request [description]     * @return     */    protected function updateSort($menus, $parent_id = 0, $order = 1)    {        $data = [];        $parentMenu = "";        $node       = "";        foreach ($menus as $menu) {            $parentMenu = Menu::where('id', $parent_id)->first();            $node       = Menu::where('id', $menu['id'])->first();            $data[] = $menu['id'];            $input['order'] = $order++;            Menu::where('id', $menu['id'])->update($input);            if (!is_null($parentMenu)) {                $node->appendToNode($parentMenu)->save();            } else {                $input['parent_id']= 0;                Menu::where('id', $menu['id'])->update($input);            }            if (!empty($menu['children'])) {                $this->updateSort($menu['children'], $menu['id']);            }        }    }}
+<?php
+
+namespace App\Http\Controllers\API\Admin;
+
+use App\Events\Menu\MenuChanged;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreMenuRequest;
+use App\Http\Requests\UpdateMenuRequest;
+use App\Http\Resources\MenuResource;
+use App\Models\Core\Menu;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class MenuController extends Controller
+{
+    public function index(Request $request)
+    {
+        $menu = Menu::with(['info' => function ($query) use ($request) {
+            $query->where('language_id', $request->language_id ?: 1);
+        }])->orderBy('order')->orderBy('id')->withDepth()->get();
+
+        return new MenuResource($menu->toTree(null));
+    }
+
+    public function store(StoreMenuRequest $request)
+    {
+        $menu = $this->save($request, $request->id ? Menu::findOrFail($request->id) : new Menu());
+
+        return response()->json(['id' => $menu->id]);
+    }
+
+    public function show(Request $request, $id)
+    {
+        $menu = Menu::with(['info' => function ($query) use ($request) {
+            $query->where('language_id', $request->language_id);
+        }, 'infos'])->findOrFail($id);
+
+        // Not translated yet: shows the first translation
+        if (is_null($menu->info)) {
+            $menu->load('info');
+        }
+
+        return new MenuResource($menu);
+    }
+
+    public function update(UpdateMenuRequest $request, $id)
+    {
+        return new MenuResource($this->save($request, Menu::findOrFail($id)));
+    }
+
+    /**
+     * With a language only its translation is removed, without it the whole item
+     */
+    public function destroy(Request $request, $id)
+    {
+        $menu = Menu::with('infos')->findOrFail($id);
+
+        if ($request->language_id && $menu->infos->count() > 1) {
+            $menu->infos()->where('language_id', $request->language_id)->delete();
+        } elseif (Menu::where('parent_id', $id)->exists()) {
+            return response()->json(['message' => 'მენიუს აქვს ქვემენიუ, ჯერ ის წაშალეთ ან გადაიტანეთ'], 422);
+        } else {
+            Menu::where('id', $id)->delete();
+        }
+
+        event(new MenuChanged());
+
+        return response()->json(['result' => 'Menu item deleted successfully', 'status' => 'success']);
+    }
+
+    /**
+     * Saves the order, the nesting and the position of the items after drag and drop
+     */
+    public function updateSortPosition(Request $request)
+    {
+        DB::transaction(function () use ($request) {
+            // Older versions saved 0 for the items without a parent
+            Menu::where('parent_id', 0)->update(['parent_id' => null]);
+            $this->updateSort($request->input('pages', []));
+            Menu::fixTree();
+        });
+
+        event(new MenuChanged());
+
+        return $this->index($request);
+    }
+
+    private function updateSort(array $items, ?int $parentId = null): void
+    {
+        $types = array_column(config('menu.positions'), 'id');
+
+        foreach (array_values($items) as $index => $item) {
+            $position = in_array($item['type'] ?? null, $types) ? ['type' => $item['type']] : [];
+
+            Menu::where('id', $item['id'])->update(['parent_id' => $parentId, 'order' => $index + 1] + $position);
+
+            $this->updateSort($item['children'] ?? [], (int) $item['id']);
+        }
+    }
+
+    private function save(Request $request, Menu $menu): Menu
+    {
+        $menu = DB::transaction(function () use ($request, $menu) {
+            $custom = (bool) $request->has_custom_link;
+
+            $menu->active = (string) $request->active;
+            $menu->type = $request->type;
+            $menu->page_id = $custom ? null : $request->page_id;
+            $menu->category_id = $custom || $request->page_id ? null : $request->category_id;
+            $menu->meta = array_merge($menu->meta ?? [], ['custom_link' => $custom]);
+
+            if ($request->parent_id && $request->parent_id != $menu->parent_id) {
+                $menu->appendToNode(Menu::findOrFail($request->parent_id));
+            }
+            $menu->save();
+
+            $menu->infos()->updateOrCreate(['language_id' => $request->language_id], [
+                'title' => $request->title,
+                'slug' => $custom ? preg_replace('/^\/+/', '', $request->slug) : $request->slug,
+            ]);
+
+            return $menu;
+        });
+
+        event(new MenuChanged());
+
+        return $menu;
+    }
+}

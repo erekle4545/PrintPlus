@@ -16,15 +16,19 @@ const SITE_DATA_TTL = 60;
 // Only used for links between languages and the sitemap
 export const SEO_TTL = 3600;
 
+// Refreshed at once by src/app/revalidate/route.ts
+export const MENU_TAG = 'menu';
+
 type Params = Record<string, string | number>;
 
 /**
  * @param path
  * @param params
  * @param ttl - seconds to cache the answer; without it the answer is always fresh
+ * @param tag - name to refresh the cached answer by, before the ttl ends
  * @returns null when the API answers 404, throws on any other failure
  */
-async function apiGet<T>(path: string, params: Params = {}, ttl?: number): Promise<T | null> {
+async function apiGet<T>(path: string, params: Params = {}, ttl?: number, tag?: string): Promise<T | null> {
     const query = new URLSearchParams(
         Object.entries(params).map(([key, value]) => [key, String(value)])
     ).toString();
@@ -32,7 +36,7 @@ async function apiGet<T>(path: string, params: Params = {}, ttl?: number): Promi
     const response = await fetch(`${API_BASE_URL}${path}${query ? `?${query}` : ''}`, {
         headers: {'Accept': 'application/json'},
         signal: AbortSignal.timeout(TIMEOUT_MS),
-        ...(ttl ? {next: {revalidate: ttl}} : {cache: 'no-store' as const}),
+        ...(ttl ? {next: {revalidate: ttl, tags: tag ? [tag] : []}} : {cache: 'no-store' as const}),
     });
 
     if (response.status === 404) return null;
@@ -61,7 +65,7 @@ export const getSiteData = cache(async (lang: string): Promise<SiteData | null> 
     const params = {language_id: language.id};
     const [translations, menu, contact, slider] = await Promise.all([
         orNull(apiGet<{ data: Translations }>(`/translations/${lang}`, {}, SITE_DATA_TTL)),
-        orNull(apiGet<MenuResponse>('/menu', params, SITE_DATA_TTL)),
+        orNull(apiGet<MenuResponse>('/menu', params, SITE_DATA_TTL, MENU_TAG)),
         orNull(apiGet<{ data: ContactTypes }>('/contact', params, SITE_DATA_TTL)),
         orNull(apiGet<SliderResponse>('/slider', params, SITE_DATA_TTL)),
     ]);

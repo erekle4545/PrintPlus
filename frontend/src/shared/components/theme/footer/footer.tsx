@@ -8,7 +8,7 @@ import {useLanguage} from "@/context/LanguageContext";
 import {getAllImages} from "@/shared/utils/imageHelper";
 import {useMenu} from "@/shared/hooks/useMenu";
 import LocalizedLink from "@/shared/components/LocalizedLink/LocalizedLink";
-import {getMenuItemSlug} from "@/shared/utils/mix";
+import {externalUrl, getMenuItemSlug} from "@/shared/utils/mix";
 import {MenuItem} from "@/types/menu/menu";
 
 const Footer = () => {
@@ -95,15 +95,15 @@ const Footer = () => {
             content: (
                 <div className="text_font">
                     {data?.meta?.facebook&&<div>
-                        <a href={data?.meta?.facebook} target={'_blank'} className="text-white text_font">
+                        <a href={externalUrl(data.meta.facebook)} target={'_blank'} className="text-white text_font">
                             <i className="bi bi-facebook me-2"></i>Facebook</a>
                     </div>}
                     {data?.meta?.instagram&&<div>
-                        <a href={data?.meta?.instagram} target={'_blank'} className="text-white text_font">
+                        <a href={externalUrl(data.meta.instagram)} target={'_blank'} className="text-white text_font">
                             <i className="bi bi-instagram me-2"></i>Instagram</a>
                     </div>}
                     {data?.meta?.youtube&&<div>
-                        <a href={data?.meta?.youtube} target={'_blank'} className="text-white text_font">
+                        <a href={externalUrl(data.meta.youtube)} target={'_blank'} className="text-white text_font">
                             <i className="bi bi-youtube me-2"></i>Youtube</a>
                     </div>}
                 </div>

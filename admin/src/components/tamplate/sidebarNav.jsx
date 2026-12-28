@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Avatar, Button, Drawer, Grid, Layout, Menu } from "antd";
+import { Button, Drawer, Grid, Layout, Menu } from "antd";
 import {
     AppstoreOutlined,
     BarsOutlined,
@@ -22,8 +22,6 @@ import { Context } from "../../store/context/context";
 import LangData from "../../language/langs/nuvLang.json";
 import useHttp from "../../store/hooks/http/useHttp";
 import { RouteLinks } from "../../store/hooks/useRouteLinks";
-import { SIDER_BG } from "../ui/AntdProvider";
-import Logo from '@/assets/img/logo.png';
 
 // რედაქტირების გვერდი მენიუში შესაბამის სიას მონიშნავს
 const editParents = {
@@ -110,84 +108,51 @@ const SidebarNav = () => {
         label: <Link to={`/${key}`}>{label}</Link>,
     });
 
-    const items = [
-        {
-            key: 'section-home',
-            type: 'group',
-            label: translate('home'),
-            children: [
-                link('dashboard', translate('dashboard'), <HomeOutlined />),
-                link('menu', translate('menu'), <BarsOutlined />),
-                {
-                    key: 'group-page',
-                    icon: <FileTextOutlined />,
-                    label: translate('page'),
-                    children: [
-                        link(RouteLinks.createPage, translate('add')),
-                        link(RouteLinks.pages, translate('all')),
-                    ],
-                },
-                link('orders', translate('orders'), <ShoppingCartOutlined />),
-                {
-                    key: 'group-category',
-                    icon: <AppstoreOutlined />,
-                    label: 'კატეგორიები',
-                    children: [
-                        link(RouteLinks.createCategory, translate('add')),
-                        link(RouteLinks.categories, translate('all')),
-                    ],
-                },
-                {
-                    key: 'group-product',
-                    icon: <TagsOutlined />,
-                    label: translate('products'),
-                    children: [
-                        link(RouteLinks.createProduct, translate('add')),
-                        link(RouteLinks.products, translate('all')),
-                    ],
-                },
-                {
-                    key: 'group-options',
-                    icon: <OrderedListOutlined />,
-                    label: translate('options'),
-                    children: [
-                        link(RouteLinks.colors, translate('colors')),
-                        link(RouteLinks.sizes, translate('sizes')),
-                        link(RouteLinks.materials, translate('materials')),
-                        link(RouteLinks.extras, translate('extras')),
-                        link(RouteLinks.printType, translate('printType')),
-                    ],
-                },
-                {
-                    key: 'group-content',
-                    icon: <LayoutOutlined />,
-                    label: translate('content'),
-                    children: [
-                        link(RouteLinks.sliders, translate('slider')),
-                        link(RouteLinks.posts, translate('article')),
-                        link(RouteLinks.services, translate('services')),
-                        link(RouteLinks.gallery, translate('gallery')),
-                    ],
-                },
-                link('media-files', translate('media'), <FolderOpenOutlined />),
-                {
-                    key: 'group-users',
-                    icon: <UserOutlined />,
-                    label: translate('users'),
-                    children: [link(RouteLinks.users, translate('all'))],
-                },
-                link(RouteLinks.editSettings, translate('contact'), <EnvironmentOutlined />),
-            ],
-        },
-        {
-            key: 'section-settings',
-            type: 'group',
-            label: translate('settings_attachment'),
-            children: [
-                link(RouteLinks.lang, translate('language'), <GlobalOutlined />),
-                link(RouteLinks.dictionary, translate('dictionary'), <BookOutlined />),
-            ],
-        },
+    const group = (key, label, icon, children) => ({ key: `group-${key}`, label, icon, children });
+    const section = (key, children) => ({ key: `section-${key}`, type: 'group', label: translate(key), children });
+
+    const sections = [
+        section('home', [
+            link('dashboard', translate('dashboard'), <HomeOutlined />),
+            link('orders', translate('orders'), <ShoppingCartOutlined />),
+        ]),
+        section('catalog', [
+            group('product', translate('products'), <TagsOutlined />, [
+                link(RouteLinks.products, translate('all')),
+                link(RouteLinks.createProduct, translate('add')),
+            ]),
+            group('category', translate('category'), <AppstoreOutlined />, [
+                link(RouteLinks.categories, translate('all')),
+                link(RouteLinks.createCategory, translate('add')),
+            ]),
+            group('options', translate('options'), <OrderedListOutlined />, [
+                link(RouteLinks.colors, translate('colors')),
+                link(RouteLinks.sizes, translate('sizes')),
+                link(RouteLinks.materials, translate('materials')),
+                link(RouteLinks.extras, translate('extras')),
+                link(RouteLinks.printType, translate('printType')),
+            ]),
+        ]),
+        section('site', [
+            link('menu', translate('menu'), <BarsOutlined />),
+            group('page', translate('page'), <FileTextOutlined />, [
+                link(RouteLinks.pages, translate('all')),
+                link(RouteLinks.createPage, translate('add')),
+            ]),
+            group('content', translate('content'), <LayoutOutlined />, [
+                link(RouteLinks.sliders, translate('slider')),
+                link(RouteLinks.posts, translate('article')),
+                link(RouteLinks.services, translate('services')),
+                link(RouteLinks.gallery, translate('gallery')),
+            ]),
+            link('media-files', translate('media'), <FolderOpenOutlined />),
+            link(RouteLinks.editSettings, translate('contact'), <EnvironmentOutlined />),
+        ]),
+        section('settings', [
+            link(RouteLinks.users, translate('users'), <UserOutlined />),
+            link(RouteLinks.lang, translate('language'), <GlobalOutlined />),
+            link(RouteLinks.dictionary, translate('dictionary'), <BookOutlined />),
+        ]),
     ];
 
     useEffect(() => {
@@ -195,7 +160,7 @@ const SidebarNav = () => {
     }, []);
 
     useEffect(() => {
-        const parent = items[0].children.find((item) => item.children?.some((child) => child.key === selected));
+        const parent = sections.flatMap((item) => item.children).find((item) => item.children?.some((child) => child.key === selected));
         if (parent) setOpenKeys((prev) => (prev.includes(parent.key) ? prev : [...prev, parent.key]));
         if (isMobile && toggled) dispatch({ type: 'MENU_BOX', payload: '' });
     }, [location.pathname]);
@@ -203,27 +168,27 @@ const SidebarNav = () => {
     const collapsed = !isMobile && toggled;
 
     const content = (
-        <div className="sider-inner">
-            <Link className="sider-brand title_font" to="/dashboard">
-                <img src={Logo} width={30} alt="" />
-                {!collapsed && <span>FOR PRINT PLUS</span>}
+        <div className={`sider-inner${collapsed ? ' is-collapsed' : ''}`}>
+            <Link className="sider-brand" to="/dashboard" aria-label="SSR soft">
+                <strong>SSR</strong>
+                {!collapsed && <span>soft</span>}
             </Link>
-            <div className="sider-user">
-                <Avatar size={collapsed ? 36 : 56} src="/img/avatars/avatar.png" alt="user" />
-                {!collapsed && (
-                    <>
-                        <div className="title_font">{state.user.name ? state.user.name : '...'}</div>
-                        <small>{translate('administrator')}</small>
-                    </>
-                )}
-            </div>
             <Menu
-                theme="dark"
+                className="sider-menu"
                 mode="inline"
-                items={items}
+                items={sections}
                 selectedKeys={[selected]}
                 {...(collapsed ? {} : { openKeys, onOpenChange: setOpenKeys })}
             />
+            <Link className="sider-user" to={`/${RouteLinks.profile}`} title="პროფილი">
+                <span className="sider-user-letter">{(state.user.name || '?').charAt(0).toUpperCase()}</span>
+                {!collapsed && (
+                    <span className="sider-user-text">
+                        <strong>{state.user.name || '...'}</strong>
+                        <small>{translate('administrator')}</small>
+                    </span>
+                )}
+            </Link>
         </div>
     );
 
@@ -240,13 +205,14 @@ const SidebarNav = () => {
                     size={270}
                     closable={false}
                     onClose={() => dispatch({ type: 'MENU_BOX', payload: '' })}
-                    styles={{ body: { padding: 0, background: SIDER_BG } }}
+                    styles={{ body: { padding: 0 } }}
                 >
                     {content}
                 </Drawer>
             ) : (
                 <Layout.Sider
                     className="app-sider"
+                    theme="light"
                     width={260}
                     collapsedWidth={76}
                     collapsed={collapsed}

@@ -19,6 +19,7 @@ export const RouteLinks = {
     gallery:'gallery',
     createGallery:'gallery/create',
     settings:'settings',
+    profile:'profile',
     editSettings:'settings/edit/1',
     registry:'registry',
     createRegistry:'registry/create',

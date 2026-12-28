@@ -6,9 +6,11 @@ import useHttp from "../http/useHttp";
 const useGlobalRequestLang = () => {
     const { state, dispatch } = useContext(Context);
     const http = useHttp();
+    // საწყისი მნიშვნელობა {} და დადასტურებული true ერთი და იგივეა – ენები ორჯერ არ უნდა ჩაიტვირთოს
+    const signedIn = Boolean(state.auth);
 
     useEffect(() => {
-        if (!state.auth) return;
+        if (!signedIn || !localStorage.getItem('token')) return;
 
         dispatch({ type: "LOADING", payload: true });
 
@@ -34,12 +36,13 @@ const useGlobalRequestLang = () => {
                 }
             })
             .catch((err) => {
-                console.log(err.response);
+                console.error(err);
+                dispatch({ type: "FORM_LANG", payload: { data: [] } });
             })
             .finally(() => {
                 dispatch({ type: "LOADING", payload: false });
             });
-    }, [state.auth]);
+    }, [signedIn]);
 };
 
 export default useGlobalRequestLang;

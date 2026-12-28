@@ -17,6 +17,7 @@ use App\Http\Controllers\API\Admin\PagesController;
 use App\Http\Controllers\API\Admin\PostsController;
 use App\Http\Controllers\API\Admin\PrintTypeController;
 use App\Http\Controllers\API\Admin\ProductsController;
+use App\Http\Controllers\API\Admin\ProfileController;
 use App\Http\Controllers\API\Admin\RoleController;
 use App\Http\Controllers\API\Admin\ServicesController;
 use App\Http\Controllers\API\Admin\SettingsController;
@@ -50,6 +51,10 @@ Route::group(['prefix' => 'v1','middleware'=>['auth:sanctum','role:super_admin']
         });
 
         Route::post('/logout', [AuthController::class, 'logout']);
+        Route::middleware('throttle:10,1,profile')->group(function () {
+            Route::put('/profile/email', [ProfileController::class, 'updateEmail']);
+            Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
+        });
         Route::get('/users', [AuthController::class, 'getUsers']);
         Route::delete('user/delete/{id}', [AuthController::class, 'deleteUser']);
 

@@ -46,7 +46,7 @@ const OrderPrint = ({ order, statuses }) => (
         <Section title="შეკვეთის ინფორმაცია">
             <div className="info-grid">
                 <div><b>შეკვეთის ნომერი:</b> {order.order_number}</div>
-                <div><b>გადახდის მეთოდი:</b> {order.payment_method}</div>
+                <div><b>გადახდის მეთოდი:</b> {order.payment_details?.payment_method_name || order.payment_method}</div>
                 <div><b>სტატუსი:</b> {statuses[order.status]?.name || order.status}</div>
             </div>
         </Section>

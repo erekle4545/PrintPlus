@@ -28,6 +28,7 @@ import CreateLang from "../language/createLang";
 import Users from "../modules/users/users";
 import Dictionary from "../modules/dictionary/dictionary";
 import Settings from "../modules/settings/settings";
+import Profile from "../modules/profile/profile";
 
 import Login from "../modules/login/login";
 import NotFound from "../components/tamplate/notFound";
@@ -112,6 +113,9 @@ function Router() {
                     {/* Settings */}
                     <Route path="settings" element={<Settings />} />
                     <Route path="settings/edit/:id" element={<Settings />} />
+
+                    {/* Profile */}
+                    <Route path="profile" element={<Profile />} />
 
                     {/* Others */}
                     <Route path="media-files" element={<MediaList />} />

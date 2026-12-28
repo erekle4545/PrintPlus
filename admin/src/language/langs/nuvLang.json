@@ -7,7 +7,7 @@
   "dashboard": {
     "GE": "დეშბორდი",
     "US": "Dashboard",
-    "RU": "Приборная доска"
+    "RU": "Панель управления"
   },
   "additional": {
     "GE": "დამატება",
@@ -16,8 +16,8 @@
   },
   "language": {
     "GE": "ენები",
-    "US": "Language",
-    "RU": "языки"
+    "US": "Languages",
+    "RU": "Языки"
   },
   "dictionary": {
     "GE": "ლექსიკონი",
@@ -56,8 +56,8 @@
   },
   "products": {
     "GE": "პროდუქცია",
-    "US": "products",
-    "RU": "products"
+    "US": "Products",
+    "RU": "Продукция"
   },
   "addCompany": {
     "GE": "კომპანიის დამატება",
@@ -70,9 +70,9 @@
     "RU": "Меню"
   },
   "page": {
-    "GE": "გვერდი",
-    "US": "Page",
-    "RU": "Страница"
+    "GE": "გვერდები",
+    "US": "Pages",
+    "RU": "Страницы"
   },
   "add": {
     "GE": "დამატება",
@@ -86,18 +86,18 @@
   },
   "category": {
     "GE": "კატეგორიები",
-    "US": "Category",
-    "RU": "Категория"
+    "US": "Categories",
+    "RU": "Категории"
   },
   "content": {
     "GE": "კონტენტი",
     "US": "Content",
-    "RU": "Содержание"
+    "RU": "Контент"
   },
   "media": {
     "GE": "მედია",
     "US": "Media",
-    "RU": "Содержание"
+    "RU": "Медиа"
   },
   "users": {
     "GE": "მომხმარებლები",
@@ -107,7 +107,7 @@
   "contact": {
     "GE": "კონტაქტი",
     "US": "Contact",
-    "RU": "Контакт"
+    "RU": "Контакты"
   },
   "settings_attachment": {
     "GE": "პარამეტრების დანართი",
@@ -120,7 +120,7 @@
     "RU": "Сайт"
   },
   "administrator": {
-    "GE": "ადმინისტრატიორი",
+    "GE": "ადმინისტრატორი",
     "US": "Administrator",
     "RU": "Администратор"
   },
@@ -128,10 +128,11 @@
     "GE": "პოსტი",
     "US": "Post",
     "RU": "Post"
-  },"article": {
+  },
+  "article": {
     "GE": "სტატიები",
-    "US": "news",
-    "RU": "news"
+    "US": "Articles",
+    "RU": "Статьи"
   },
   "news": {
     "GE": "სიახლეები",
@@ -140,8 +141,8 @@
   },
   "slider": {
     "GE": "სლაიდი",
-    "US": "Slide",
-    "RU": "Slide"
+    "US": "Slides",
+    "RU": "Слайды"
   },
   "team": {
     "GE": "გუნდი",
@@ -150,8 +151,8 @@
   },
   "gallery": {
     "GE": "გალერეა",
-    "US": "gallery",
-    "RU": "gallery"
+    "US": "Gallery",
+    "RU": "Галерея"
   },
   "registry": {
     "GE": "სერთიფიკატის რეესტრი",
@@ -164,42 +165,53 @@
     "RU": "Members of the Institute"
   },
   "services": {
-    "GE": "სერვიცები",
+    "GE": "სერვისები",
     "US": "Services",
-    "RU": "Services"
+    "RU": "Услуги"
   },
   "colors": {
     "GE": "ფერები",
-    "US": "colors",
-    "RU": "colors"
+    "US": "Colours",
+    "RU": "Цвета"
   },
   "sizes": {
     "GE": "ზომები",
-    "US": "sizes",
-    "RU": "sizes"
+    "US": "Sizes",
+    "RU": "Размеры"
   },
   "extras": {
     "GE": "დამატებითი",
-    "US": "extras",
-    "RU": "extras"
-  },"materials": {
+    "US": "Extras",
+    "RU": "Дополнительно"
+  },
+  "materials": {
     "GE": "მასალები",
-    "US": "materials",
-    "RU": "materials"
+    "US": "Materials",
+    "RU": "Материалы"
   },
   "printType": {
     "GE": "ბეჭდვის მეთოდი",
-    "US": "print type",
-    "RU": "print type"
+    "US": "Print method",
+    "RU": "Метод печати"
   },
   "options": {
     "GE": "ოფშენები",
-    "US": "options",
-    "RU": "options"
+    "US": "Options",
+    "RU": "Опции"
   },
   "orders": {
     "GE": "შეკვეთები",
-    "US": "orders",
-    "RU": "orders"
+    "US": "Orders",
+    "RU": "Заказы"
+  },
+  "catalog": {
+    "GE": "კატალოგი",
+    "US": "Catalogue",
+    "RU": "Каталог"
+  },
+  "settings": {
+    "GE": "პარამეტრები",
+    "US": "Settings",
+    "RU": "Настройки"
   }
 }

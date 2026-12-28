@@ -41,8 +41,6 @@ export default function DesktopMenu({ items }: DesktopMenuProps) {
     });
 
     const renderMenuItem = (item: MenuItem, depth: number = 0) => {
-        if (!item.active) return null;
-
         const hasChildren = item.children && item.children.length > 0;
         const menuLink = item.info?.link || getMenuItemSlug(item);
 

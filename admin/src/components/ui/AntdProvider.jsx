@@ -7,8 +7,6 @@ import { feedback } from './feedback';
 
 dayjs.locale('ka');
 
-export const SIDER_BG = '#101c2c';
-
 const theme = {
     token: {
         colorPrimary: '#2f6fed',
@@ -19,11 +17,18 @@ const theme = {
         controlHeight: 36,
     },
     components: {
-        Layout: { headerBg: '#ffffff', headerPadding: '0 20px', headerHeight: 60, siderBg: SIDER_BG },
+        Layout: { headerBg: '#ffffff', headerPadding: '0 20px', headerHeight: 60 },
         Menu: {
-            darkItemBg: SIDER_BG,
-            darkSubMenuItemBg: '#0b1420',
-            darkPopupBg: SIDER_BG,
+            itemHeight: 40,
+            itemBorderRadius: 8,
+            itemColor: '#3b475a',
+            groupTitleColor: '#66738a',
+            groupTitleFontSize: 12,
+            itemHoverBg: '#f2f5fa',
+            itemSelectedBg: '#e8f0ff',
+            itemSelectedColor: '#1d56c9',
+            subMenuItemSelectedColor: '#1d56c9',
+            subMenuItemBg: 'transparent',
         },
         Card: { headerFontSize: 15 },
         Table: { headerBg: '#f7f9fc' },

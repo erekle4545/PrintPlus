@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Events\Dictionary\DictionaryUpdate;
 use App\Events\Menu\MenuChanged;
+use App\Listeners\ClearMenuCache;
 use App\Listeners\GenerateDictionary;
 use App\Listeners\UpdateMenuRoutes;
 use Illuminate\Auth\Events\Registered;
@@ -26,6 +27,7 @@ class EventServiceProvider extends ServiceProvider
             GenerateDictionary::class
         ],
         MenuChanged::class => [
+            ClearMenuCache::class,
             UpdateMenuRoutes::class
         ]
 

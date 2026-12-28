@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ProductResource;
 use App\Models\Core\Cover;
+use App\Models\Core\OrderItem;
 use App\Models\Core\Products;
 use App\Models\Core\ProductsLanguage;
 use Carbon\Carbon;
@@ -392,10 +393,13 @@ class ProductsController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        $category = Products::where('id', $id)->with('infos')->first();
+        $category = Products::with('infos')->findOrFail($id);
 
-        if ($category->infos->count() > 1) {
-            ProductsLanguage::where(['products_id' => $id, 'language_id' => intval($request->language_id)])->delete();
+        if ($request->language_id && $category->infos->count() > 1) {
+            ProductsLanguage::where(['products_id' => $id, 'language_id' => $request->language_id])->delete();
+        } elseif (OrderItem::where('product_id', $id)->exists()) {
+            // The database would delete it from the orders of the customers too
+            return response()->json(['message' => 'პროდუქტი შეკვეთებშია, ამიტომ არ იშლება. საიტიდან მოსახსნელად სტატუსი გამორთეთ'], 422);
         } else {
             //  Menu::where(['category_id' => $id])->delete();
             ProductsLanguage::where(['products_id' => $id])->delete();
