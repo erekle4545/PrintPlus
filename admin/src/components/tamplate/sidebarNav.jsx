@@ -169,7 +169,7 @@ const SidebarNav = () => {
 
     const content = (
         <div className={`sider-inner${collapsed ? ' is-collapsed' : ''}`}>
-            <Link className="sider-brand" to="/dashboard" aria-label="SSR soft">
+            <Link className="brand sider-brand" to="/dashboard" aria-label="SSR soft">
                 <strong>SSR</strong>
                 {!collapsed && <span>soft</span>}
             </Link>

@@ -8,7 +8,6 @@ import useHttp from "../../store/hooks/http/useHttp";
 import LangData from "../../language/langs/loginLang.json";
 import toast from "../../components/ui/feedback";
 import { FieldBlock } from "../../components/ui/FormFields";
-import Logo from "@/assets/img/logo.png";
 
 const Login = () => {
     const http = useHttp();
@@ -90,7 +89,7 @@ const Login = () => {
         <main className="login-page">
             <Card className="login-card">
                 <div className="login-head">
-                    <img src={Logo} width={56} alt="" />
+                    <div className="brand"><strong>SSR</strong> <span>soft</span></div>
                     <Typography.Title level={3} className="title_font">ავტორიზაცია</Typography.Title>
                 </div>
 

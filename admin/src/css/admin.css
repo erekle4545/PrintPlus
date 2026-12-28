@@ -55,6 +55,21 @@ body {
     background: #fff;
 }
 
+.brand {
+    font-family: "Jost", sans-serif;
+    white-space: nowrap;
+}
+
+.brand strong {
+    color: #1d56c9;
+    font-weight: 700;
+}
+
+.brand span {
+    color: #1f2a3c;
+    font-weight: 500;
+}
+
 .sider-brand {
     display: flex;
     align-items: baseline;
@@ -63,20 +78,8 @@ body {
     height: 60px;
     padding: 0 24px;
     border-bottom: 1px solid #e8ebf0;
-    font-family: "Jost", sans-serif;
     font-size: 23px;
     line-height: 59px;
-    white-space: nowrap;
-}
-
-.sider-brand strong {
-    color: #1d56c9;
-    font-weight: 700;
-}
-
-.sider-brand span {
-    color: #1f2a3c;
-    font-weight: 500;
 }
 
 .sider-menu.ant-menu {
@@ -230,6 +233,12 @@ body {
 .login-head {
     margin-bottom: 20px;
     text-align: center;
+}
+
+.login-head .brand {
+    margin-bottom: 8px;
+    font-size: 36px;
+    line-height: 1.2;
 }
 
 .login-submit {
