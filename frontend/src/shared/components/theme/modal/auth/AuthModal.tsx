@@ -5,7 +5,7 @@ import React from 'react';
 import { Modal } from 'react-bootstrap';
 import { useLanguage } from '@/context/LanguageContext';
 import { usePathname } from 'next/navigation';
-import Login from "@/app/[lang]/login/page";
+import LoginForm from "@/shared/components/auth/LoginForm";
 
 interface AuthModalProps {
     show: boolean;
@@ -41,13 +41,10 @@ export default function AuthModal({ show, onHide, onSuccess, returnUrl }: AuthMo
                 <div className="text-center title_font text-muted">
                     {t('login_to_upload_files')}
                 </div>
-                <Login
-                    searchParams={{
-                        colSize: 'col-md-12',
-                        returnUrl: redirectUrl,
-                        handleLoginSuccess:handleLoginSuccess
-                    }}
-
+                <LoginForm
+                    colSize="col-md-12"
+                    returnUrl={redirectUrl}
+                    handleLoginSuccess={handleLoginSuccess}
                 />
             </Modal.Body>
         </Modal>

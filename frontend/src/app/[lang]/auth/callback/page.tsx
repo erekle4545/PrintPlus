@@ -1,13 +1,7 @@
 import { Suspense } from 'react';
 import AuthCallbackContent from './AuthCallbackContent';
 
-interface AuthCallbackPageProps {
-    params: {
-        lang: string;
-    };
-}
-
-export default function AuthCallbackPage({ params }: AuthCallbackPageProps) {
+export default function AuthCallbackPage() {
     return (
         <Suspense fallback={<LoadingFallback />}>
             <AuthCallbackContent />
