@@ -25,6 +25,9 @@ import useHttp from "../../store/hooks/http/useHttp";
 import { RouteLinks } from "../../store/hooks/useRouteLinks";
 
 // რედაქტირების გვერდი მენიუში შესაბამის სიას მონიშნავს
+// Many computers have no font with Georgian capital letters
+const upperCase = (letter) => (/[ა-ჿ]/.test(letter) ? letter : letter.toUpperCase());
+
 const editParents = {
     page: RouteLinks.pages,
     category: RouteLinks.categories,
@@ -183,7 +186,7 @@ const SidebarNav = () => {
                 {...(collapsed ? {} : { openKeys, onOpenChange: setOpenKeys })}
             />
             <Link className="sider-user" to={`/${RouteLinks.profile}`} title="პროფილი">
-                <span className="sider-user-letter">{(state.user.name || '?').charAt(0).toUpperCase()}</span>
+                <span className="sider-user-letter">{upperCase((state.user.name || '?').charAt(0))}</span>
                 {!collapsed && (
                     <span className="sider-user-text">
                         <strong>{state.user.name || '...'}</strong>

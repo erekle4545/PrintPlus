@@ -153,3 +153,28 @@
     box-sizing: border-box;
 }
 
+/* On a laptop the menu, the icons and the contact button do not fit in one row with the usual gaps */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .header-row .main-menu {
+        gap: 4px !important;
+    }
+
+    .header-row .menu-link {
+        padding: 8px 7px;
+        font-size: 14px;
+    }
+
+    .header-row .me-xl-4 {
+        margin-right: 8px !important;
+    }
+
+    .header-row .ms-xl-4 {
+        margin-left: 8px !important;
+    }
+
+    .header-row .my-btn-color-bg {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        gap: 10px !important;
+    }
+}
