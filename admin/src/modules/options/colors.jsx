@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, ColorPicker, Input, Segmented, Space, Tag } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { Plus } from 'lucide-react';
 import { FieldBlock } from '@/components/ui/FormFields';
 import toast from '@/components/ui/feedback';
 import OptionsLayout, { PriceField } from './OptionsLayout';
@@ -135,7 +135,7 @@ export default function Colors() {
             <Button
                 block
                 type="primary"
-                icon={<PlusOutlined />}
+                icon={<Plus />}
                 onClick={handleAddColor}
                 loading={list.loading}
                 disabled={!selectedColors.length}

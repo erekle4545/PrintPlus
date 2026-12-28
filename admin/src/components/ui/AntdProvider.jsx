@@ -3,6 +3,7 @@ import { App as AntdApp, ConfigProvider } from 'antd';
 import kaGE from 'antd/locale/ka_GE';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ka';
+import { LucideProvider } from 'lucide-react';
 import { feedback } from './feedback';
 
 dayjs.locale('ka');
@@ -51,7 +52,8 @@ const AntdProvider = ({ children }) => (
     <ConfigProvider locale={kaGE} theme={theme}>
         <AntdApp message={{ maxCount: 4, top: 70 }}>
             <FeedbackBridge />
-            {children}
+            {/* ხატულა ტექსტის ზომისაა, ისევე როგორც antd-ის ხატულები */}
+            <LucideProvider size="1em">{children}</LucideProvider>
         </AntdApp>
     </ConfigProvider>
 );

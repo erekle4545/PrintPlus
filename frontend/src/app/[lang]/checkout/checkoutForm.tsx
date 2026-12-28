@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/shared/hooks/useCart";
 import { axiosInstance } from "@/shared/hooks/useHttp";
 import { openPaymentPage } from "@/shared/utils/payment";
+import { usePromoCode } from "@/shared/hooks/usePromoCode";
+import PromoCodeField from "@/shared/components/order/PromoCodeField";
 import { toast } from "react-toastify";
 import { GoogleMap, LoadScript, Marker } from '@react-google-maps/api';
 import styles from "../../[lang]/profile/Profile.module.css";
@@ -52,6 +54,9 @@ export default function CheckoutForm() {
     const router = useRouter();
     const { items, total, loading: cartLoading, refreshCart } = useCart();
     const {t, currentLanguage} = useLanguage();
+    const promoCode = usePromoCode(total);
+    const discount = promoCode.promo?.discount ?? 0;
+    const amountToPay = Math.max(0, total - discount);
 
     // Form State
     const [formData, setFormData] = useState({
@@ -253,29 +258,15 @@ export default function CheckoutForm() {
     };
 
     /**
-     * Check if selected payment method is card payment
+     * Check if the order is paid by card; a promo code can take off the whole price
      */
     const isCardPayment = (): boolean => {
-        return ['card', 'bog_card', 'online'].includes(formData.payment_method);
-    };
-
-    // Calculate subtotal (total without delivery)
-    const calculateSubtotal = (): number => {
-        return items.reduce((sum, item) => {
-            const price = typeof item.price === 'string' ? parseFloat(item.price) : item.price;
-            return sum + (price * item.quantity);
-        }, 0);
+        return amountToPay > 0 && ['card', 'bog_card', 'online'].includes(formData.payment_method);
     };
 
     // Calculate delivery cost (15 GEL for delivery, 0 for pickup)
     const calculateDeliveryCost = (): number => {
         return formData.delivery_method === "delivery" ? 0 : 0;
-    };
-
-    // Calculate discount if any
-    const calculateDiscount = (): number => {
-        // You can add discount logic here
-        return 0;
     };
 
     // Parse custom dimensions from JSON string
@@ -315,7 +306,8 @@ export default function CheckoutForm() {
                 notes: formData.notes,
                 payment_method: formData.payment_method,
                 cart_ids: cartIds,
-                total: total,
+                promo_code: promoCode.promo?.code,
+                total: amountToPay,
             });
 
             if (response.data.success) {
@@ -338,6 +330,11 @@ export default function CheckoutForm() {
             if (error.response?.data?.code === 'cart_changed') {
                 toast.warning(t('checkout.cart.changed'));
                 await refreshCart();
+                // The terms of the promo code can be changed as well
+                if (promoCode.promo) await promoCode.apply(promoCode.promo.code);
+            } else if (error.response?.data?.code === 'promo_code') {
+                promoCode.refuse(error.response.data);
+                toast.warning(t('checkout.promo.refused'));
             } else {
                 toast.error(t('checkout.order.error'));
             }
@@ -364,9 +361,7 @@ export default function CheckoutForm() {
         setIsMapLoaded(true);
     };
 
-    const subtotal = calculateSubtotal();
     const deliveryCost = calculateDeliveryCost();
-    const discount = calculateDiscount();
 
     if (redirecting) {
         return (
@@ -644,13 +639,24 @@ export default function CheckoutForm() {
                                     })}
                                 </div>
 
+                                {/* Promo code */}
+                                <div className="mb-3">
+                                    <PromoCodeField promoCode={promoCode} disabled={loading} />
+                                </div>
+
                                 {/* Price Summary */}
                                 <div className="border rounded p-3 mb-3" data-aos="fade-up" data-aos-delay="100">
                                     {discount > 0 && (
-                                        <div className="d-flex justify-content-between mb-2 text-success">
-                                            <span className="text_font">{t('checkout.discount','ფასდაკლება')}:</span>
-                                            <span className="fw-bold title_font">-{discount.toFixed(2)} ₾</span>
-                                        </div>
+                                        <>
+                                            <div className="d-flex justify-content-between mb-2">
+                                                <span className="text_font">{t('checkout.promo.subtotal')}:</span>
+                                                <span className="fw-bold title_font">{total.toFixed(2)} ₾</span>
+                                            </div>
+                                            <div className="d-flex justify-content-between mb-2 text-success">
+                                                <span className="text_font">{t('checkout.discount','ფასდაკლება')}:</span>
+                                                <span className="fw-bold title_font">-{discount.toFixed(2)} ₾</span>
+                                            </div>
+                                        </>
                                     )}
                                     <div className="d-flex justify-content-between mb-2">
                                         <span className="text_font">{t('checkout.delivery.price','მიწოდება')}:</span>
@@ -662,7 +668,7 @@ export default function CheckoutForm() {
                                     <div className="d-flex justify-content-between">
                                         <span className="fw-bold title_font fs-5">{t('checkout.total.price','სულ ჯამი')}:</span>
                                         <span className="fw-bold title_font fs-5 text-primary">
-                                            {total.toFixed(2)} ₾
+                                            {amountToPay.toFixed(2)} ₾
                                         </span>
                                     </div>
                                 </div>
@@ -735,7 +741,7 @@ export default function CheckoutForm() {
                                         className={
                                             "justify-content-center title_font fw-bolder w-100"
                                         }
-                                        disabled={loading || cartLoading || items.length === 0}
+                                        disabled={loading || cartLoading || promoCode.checking || items.length === 0}
                                     >
                                         {loading ? (
                                             <>

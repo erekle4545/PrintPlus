@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Button, Modal, Spin, Tooltip } from 'antd';
-import { CheckOutlined, CloudUploadOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import { Check, CloudUpload, Plus, Trash2 } from 'lucide-react';
 import { useParams } from "react-router-dom";
 import MediaList from "../../../modules/media/mediaList";
 import EntitySelect from "../../../components/ui/EntitySelect";
@@ -85,7 +85,7 @@ const UseFileManager = ({ coverTypes, updateData, editing }) => {
             <Spin spinning={loadingCovers}>
                 {!covers.length ? (
                     <button type="button" className="cover-empty" onClick={() => setFileManagerPopup(true)}>
-                        <CloudUploadOutlined />
+                        <CloudUpload />
                         <span>ფაილების არჩევა</span>
                     </button>
                 ) : (
@@ -106,7 +106,7 @@ const UseFileManager = ({ coverTypes, updateData, editing }) => {
                                                 danger
                                                 type="primary"
                                                 size="small"
-                                                icon={<DeleteOutlined />}
+                                                icon={<Trash2 />}
                                                 aria-label="ფოტოს ამოღება"
                                                 onClick={() => deleteCovers(item.id)}
                                             />
@@ -126,7 +126,7 @@ const UseFileManager = ({ coverTypes, updateData, editing }) => {
                             );
                         })}
                         <button type="button" className="cover-add" onClick={() => setFileManagerPopup(true)} aria-label="ფოტოს დამატება">
-                            <PlusOutlined />
+                            <Plus />
                         </button>
                     </div>
                 )}
@@ -145,7 +145,7 @@ const UseFileManager = ({ coverTypes, updateData, editing }) => {
                 styles={{ body: { height: 'calc(85vh - 130px)' } }}
                 footer={[
                     <Button key="cancel" onClick={() => setFileManagerPopup(false)}>გაუქმება</Button>,
-                    <Button key="ok" type="primary" icon={<CheckOutlined />} disabled={!cartSize} onClick={getCover}>
+                    <Button key="ok" type="primary" icon={<Check />} disabled={!cartSize} onClick={getCover}>
                         არჩევა{cartSize ? ` (${cartSize})` : ''}
                     </Button>,
                 ]}

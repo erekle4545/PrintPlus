@@ -36,6 +36,14 @@ class Cart extends Model
     ];
 
     /**
+     * @param \Illuminate\Support\Collection $items
+     */
+    public static function subtotal($items): float
+    {
+        return round($items->sum(fn ($item) => $item->price * $item->quantity), 2);
+    }
+
+    /**
      * მომხმარებლის ურთიერთობა
      */
     public function user()

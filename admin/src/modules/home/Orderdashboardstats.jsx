@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Card, Col, Row, Spin, Table } from "antd";
-import { CheckCircleOutlined, ClockCircleOutlined, HourglassOutlined, ShoppingCartOutlined, UndoOutlined, WalletOutlined } from "@ant-design/icons";
+import { ArrowRight, CircleCheck, Clock, Hourglass, ShoppingCart, Undo2, Wallet } from "lucide-react";
 import useHttp from "../../store/hooks/http/useHttp";
 import StatCard from "../../components/ui/StatCard";
 import { formatDate, formatPrice, StatusTag } from "../orders/orderUtils";
@@ -36,19 +36,19 @@ const OrderDashboardStats = () => {
     const percentOf = (count) => (totalOrders > 0 ? (count / totalOrders) * 100 : 0);
 
     const cards = [
-        { title: 'სულ შეკვეთები', value: totalOrders, icon: <ShoppingCartOutlined />, color: '#2f6fed' },
+        { title: 'სულ შეკვეთები', value: totalOrders, icon: <ShoppingCart />, color: '#2f6fed' },
         {
             title: 'გადახდილი',
             value: paidCount,
-            icon: <CheckCircleOutlined />,
+            icon: <CircleCheck />,
             color: '#28a745',
             percent: percentOf(paidCount),
             note: totalOrders > 0 ? `${percentOf(paidCount).toFixed(1)}% შეკვეთებიდან` : '',
         },
-        { title: 'მოლოდინში', value: pendingCount, icon: <ClockCircleOutlined />, color: '#d4a017', percent: percentOf(pendingCount) },
-        { title: 'გადახდილი თანხა', value: statistics.total_paid_amount, icon: <WalletOutlined />, color: '#17a2b8', suffix: '₾', decimals: 2 },
-        { title: 'მოლოდინში თანხა', value: statistics.total_pending_payments, icon: <HourglassOutlined />, color: '#fd7e14', suffix: '₾', decimals: 2 },
-        { title: 'დაბრუნებული', value: statistics.total_refunded_amount, icon: <UndoOutlined />, color: '#6c757d', suffix: '₾', decimals: 2 },
+        { title: 'მოლოდინში', value: pendingCount, icon: <Clock />, color: '#d4a017', percent: percentOf(pendingCount) },
+        { title: 'გადახდილი თანხა', value: statistics.total_paid_amount, icon: <Wallet />, color: '#17a2b8', suffix: '₾', decimals: 2 },
+        { title: 'მოლოდინში თანხა', value: statistics.total_pending_payments, icon: <Hourglass />, color: '#fd7e14', suffix: '₾', decimals: 2 },
+        { title: 'დაბრუნებული', value: statistics.total_refunded_amount, icon: <Undo2 />, color: '#6c757d', suffix: '₾', decimals: 2 },
     ];
 
     const columns = [
@@ -68,7 +68,7 @@ const OrderDashboardStats = () => {
             </Row>
             <Card
                 title="ბოლო შეკვეთები"
-                extra={<Link to="/orders">ყველას ნახვა →</Link>}
+                extra={<Link to="/orders">ყველას ნახვა <ArrowRight /></Link>}
                 style={{ marginBottom: 16 }}
             >
                 <Table

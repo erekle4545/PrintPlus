@@ -1,6 +1,6 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Card, Col, DatePicker, Form, Input, Modal, Row, Select, Space, Table } from "antd";
-import { ClearOutlined, DeleteOutlined, PlusOutlined, ReloadOutlined, SearchOutlined, TranslationOutlined } from "@ant-design/icons";
+import { BrushCleaning, Languages, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 import dayjs from "dayjs";
 import { Context } from "../../store/context/context";
 import LangData from "../../language/langs/formLangData.json";
@@ -289,7 +289,7 @@ export default function Dictionary() {
             width: 120,
             align: "right",
             render: (_, row) => (
-                <Button size="small" icon={<TranslationOutlined />} onClick={() => handleTranslate(row)}>თარგმნა</Button>
+                <Button size="small" icon={<Languages />} onClick={() => handleTranslate(row)}>თარგმნა</Button>
             ),
         },
     ];
@@ -300,11 +300,11 @@ export default function Dictionary() {
             extra={
                 <Space wrap>
                     {selectedIds.length > 0 && (
-                        <Button danger icon={<DeleteOutlined />} onClick={handleDeleteSelected}>
+                        <Button danger icon={<Trash2 />} onClick={handleDeleteSelected}>
                             მონიშნულის წაშლა ({selectedIds.length})
                         </Button>
                     )}
-                    <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>დამატება</Button>
+                    <Button type="primary" icon={<Plus />} onClick={handleCreate}>დამატება</Button>
                 </Space>
             }
         >
@@ -312,7 +312,7 @@ export default function Dictionary() {
                 <Col xs={24} lg={8}>
                     <Input
                         allowClear
-                        prefix={<SearchOutlined />}
+                        prefix={<Search />}
                         placeholder="ძებნა..."
                         value={searchText}
                         onChange={(e) => setSearchText(e.target.value)}
@@ -337,10 +337,10 @@ export default function Dictionary() {
                     />
                 </Col>
                 <Col xs={12} lg={4}>
-                    <Button block icon={<ClearOutlined />} onClick={handleClearFilters}>გასუფთავება</Button>
+                    <Button block icon={<BrushCleaning />} onClick={handleClearFilters}>გასუფთავება</Button>
                 </Col>
                 <Col xs={12} lg={4}>
-                    <Button block icon={<ReloadOutlined />} onClick={loadData}>განახლება</Button>
+                    <Button block icon={<RefreshCw />} onClick={loadData}>განახლება</Button>
                 </Col>
             </Row>
 

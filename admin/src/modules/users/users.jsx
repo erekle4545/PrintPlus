@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { Avatar, Button, Col, Input, Row, Select, Table, Tag } from "antd";
-import { ClearOutlined, DeleteOutlined, SearchOutlined } from "@ant-design/icons";
+import { BrushCleaning, Search, Trash2 } from "lucide-react";
 import { translate } from "../../store/hooks/useMix";
 import { Context } from "../../store/context/context";
 import useHttp from "../../store/hooks/http/useHttp";
@@ -94,7 +94,7 @@ const Users = () => {
             render: (_, item) => (
                 <Button
                     danger
-                    icon={<DeleteOutlined />}
+                    icon={<Trash2 />}
                     aria-label="წაშლა"
                     disabled={item.id === 1}
                     onClick={() => deleteAlert(item.id, deleteRow)}
@@ -109,7 +109,7 @@ const Users = () => {
                 <Col xs={24} lg={14}>
                     <Input
                         allowClear
-                        prefix={<SearchOutlined />}
+                        prefix={<Search />}
                         placeholder="ძებნა"
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
@@ -130,7 +130,7 @@ const Users = () => {
                     />
                 </Col>
                 <Col xs={24} sm={12} lg={5}>
-                    <Button block icon={<ClearOutlined />} onClick={clear}>გასუფთავება</Button>
+                    <Button block icon={<BrushCleaning />} onClick={clear}>გასუფთავება</Button>
                 </Col>
             </Row>
             <Table

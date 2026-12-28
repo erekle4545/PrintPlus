@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Alert, Button, Card, Col, Descriptions, Form, Input, InputNumber, Modal, Row, Select, Space, Table, Tag, Tooltip, Typography } from "antd";
-import { BankOutlined, CreditCardOutlined, EnvironmentOutlined, PaperClipOutlined, PrinterOutlined, ReloadOutlined, UndoOutlined } from "@ant-design/icons";
+import { CreditCard, Landmark, MapPin, Paperclip, Printer, RefreshCw, Undo2 } from "lucide-react";
 import { FileEndpoint } from "@/common/envExtetions.js";
 import useHttp from "../../store/hooks/http/useHttp";
 import toast from "../../components/ui/feedback";
 import { FieldBlock } from "../../components/ui/FormFields";
 import OrderPrint, { printStyles } from "./OrderPrint";
-import { formatDate, formatPrice, statusOptions, toList, transactionStatus } from "./orderUtils";
+import { formatDate, formatPrice, paymentMethodIcons, statusOptions, toList, transactionStatus } from "./orderUtils";
 
 const paymentColors = { pending: 'gold', paid: 'green', failed: 'red', partially_refunded: 'cyan', refunded: 'default' };
 const transactionColors = { pending: 'gold', processing: 'cyan', completed: 'green', failed: 'red' };
@@ -118,7 +118,7 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
             children: <Tag color={paymentColors[payment.payment_status]}>{payment.payment_status_label || payment.payment_status}</Tag>,
         },
         { key: 'total', label: 'სრული თანხა', children: <strong>{formatPrice(payment.total_amount)}</strong> },
-        { key: 'method', label: 'გადახდის მეთოდი', children: <>{payment.payment_method_icon} {payment.payment_method_name}</> },
+        { key: 'method', label: 'გადახდის მეთოდი', children: <Space size={6}>{paymentMethodIcons[payment.payment_method]}{payment.payment_method_name}</Space> },
         {
             key: 'paid',
             label: 'გადახდილი',
@@ -153,7 +153,7 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        <EnvironmentOutlined /> რუკაზე ნახვა
+                        <MapPin /> რუკაზე ნახვა
                     </a>
                 </Space>
             ),
@@ -210,7 +210,7 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
                         <Tooltip title="სტატუსის შემოწმება">
                             <Button
                                 size="small"
-                                icon={<ReloadOutlined />}
+                                icon={<RefreshCw />}
                                 aria-label="სტატუსის შემოწმება"
                                 loading={checkingId === item.transaction_id}
                                 disabled={Boolean(checkingId)}
@@ -222,7 +222,7 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
                         <Tooltip title="თანხის დაბრუნება">
                             <Button
                                 size="small"
-                                icon={<UndoOutlined />}
+                                icon={<Undo2 />}
                                 aria-label="თანხის დაბრუნება"
                                 onClick={() => setRefund({ transaction: item, amount: item.refundable_amount, reason: '' })}
                             />
@@ -280,12 +280,12 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
                 title={`შეკვეთის დეტალები - ${order.order_number}`}
                 styles={{ body: { maxHeight: 'calc(92vh - 130px)', overflowY: 'auto', overflowX: 'hidden' } }}
                 footer={[
-                    <Button key="print" type="primary" icon={<PrinterOutlined />} onClick={handlePrint}>ბეჭდვა</Button>,
+                    <Button key="print" type="primary" icon={<Printer />} onClick={handlePrint}>ბეჭდვა</Button>,
                     <Button key="close" onClick={onClose}>დახურვა</Button>,
                 ]}
             >
                 <div className="order-sections">
-                    <Card size="small" title={<><CreditCardOutlined /> გადახდის ინფორმაცია</>}>
+                    <Card size="small" title={<><CreditCard /> გადახდის ინფორმაცია</>}>
                         <Descriptions size="small" column={{ xs: 1, md: 2 }} items={paymentItems} />
                         {statusCheckResult && (
                             <Alert
@@ -310,7 +310,7 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
                     {transactions.length > 0 && (
                         <Card
                             size="small"
-                            title={<><BankOutlined /> ტრანზაქციების ისტორია ({payment.transactions_count ?? transactions.length})</>}
+                            title={<><Landmark /> ტრანზაქციების ისტორია ({payment.transactions_count ?? transactions.length})</>}
                         >
                             <Table
                                 rowKey="transaction_id"
@@ -347,6 +347,7 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
                             summary={() => (
                                 <Table.Summary>
                                     {summaryRow('ქვეჯამი:', order.subtotal)}
+                                    {order.discount > 0 && summaryRow(`ფასდაკლება (${order.promo_code}):`, -order.discount)}
                                     {summaryRow('მიწოდება:', order.delivery_cost)}
                                     {summaryRow('სულ:', order.total, true)}
                                 </Table.Summary>
@@ -355,7 +356,7 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
                     </Card>
 
                     {itemsWithFiles.length > 0 && (
-                        <Card size="small" title={<><PaperClipOutlined /> მიმაგრებული ფაილები</>}>
+                        <Card size="small" title={<><Paperclip /> მიმაგრებული ფაილები</>}>
                             {itemsWithFiles.map((item, index) => (
                                 <div key={item.id ?? index} className="order-file-group">
                                     <strong>{item.name}</strong>
@@ -377,7 +378,7 @@ const OrderDetailsModal = ({ open, onClose, order, statuses, onStatusUpdate, loa
 
             <Modal
                 open={Boolean(refund)}
-                title={<><UndoOutlined /> თანხის დაბრუნება</>}
+                title={<><Undo2 /> თანხის დაბრუნება</>}
                 okText={refundLoading ? 'მიმდინარეობს...' : 'თანხის დაბრუნება'}
                 cancelText="გაუქმება"
                 okButtonProps={{ danger: true, disabled: !refund?.amount || refund.amount <= 0 }}

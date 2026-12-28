@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Checkbox, Drawer, Empty, Input, Pagination, Space, Spin, Tag } from 'antd';
-import { PlusOutlined, SearchOutlined } from '@ant-design/icons';
+import { Plus, Search } from 'lucide-react';
 import useHttp from '../../store/hooks/http/useHttp.jsx';
 import Thumb from '../ui/Thumb';
 import NewAttributeDrawer from './NewAttributeDrawer';
@@ -117,7 +117,7 @@ export default function AttributesDrawer({ type, selected, onToggle, onClose }) 
             <Space.Compact block className="drawer-tools">
                 <Input
                     allowClear
-                    prefix={<SearchOutlined />}
+                    prefix={<Search />}
                     placeholder={shownType?.searchLabel}
                     value={search}
                     onChange={(e) => {
@@ -125,7 +125,7 @@ export default function AttributesDrawer({ type, selected, onToggle, onClose }) 
                         setPage(1);
                     }}
                 />
-                <Button icon={<PlusOutlined />} onClick={() => setAddOpen(true)}>ახლის დამატება</Button>
+                <Button icon={<Plus />} onClick={() => setAddOpen(true)}>ახლის დამატება</Button>
             </Space.Compact>
 
             {failed && (

@@ -1,6 +1,6 @@
 import { useState, useEffect, useContext } from 'react';
 import { Button, Card, Col, Row, Select, Space, Switch, Table, Tooltip } from 'antd';
-import { DeleteOutlined, ExclamationCircleOutlined, SaveOutlined } from '@ant-design/icons';
+import { CircleAlert, Save, Trash2 } from 'lucide-react';
 import Countries from '../language/langs/country.json';
 import useHttp from '../store/hooks/http/useHttp';
 import { deleteAlert, requestErrorAlert } from "../store/hooks/global/useAlert";
@@ -123,14 +123,14 @@ const CreateLang = () => {
             render: (_, lang) => (lang.default === 1 || lang.status === 1 || langData.length <= 1
                 ? (
                     <Tooltip title="აქტიური ან მთავარი ენის წაშლა შეუძლებელია">
-                        <ExclamationCircleOutlined style={{ color: 'orange' }} />
+                        <CircleAlert style={{ color: 'orange' }} />
                     </Tooltip>
                 )
                 : (
                     <Button
                         danger
                         type="text"
-                        icon={<DeleteOutlined />}
+                        icon={<Trash2 />}
                         aria-label="წაშლა"
                         onClick={() => deleteAlert(lang.id, deleteLang)}
                     />
@@ -153,7 +153,7 @@ const CreateLang = () => {
                         optionRender={(option) => <Space><LangFlag code={option.value} />{option.label}</Space>}
                         onChange={(code) => setChooseLang(Countries.find((country) => country.code === code) ?? null)}
                     />
-                    <Button type="primary" icon={<SaveOutlined />} disabled={!chooseLang} loading={saving} onClick={addLanguage}>
+                    <Button type="primary" icon={<Save />} disabled={!chooseLang} loading={saving} onClick={addLanguage}>
                         შენახვა
                     </Button>
                 </Card>

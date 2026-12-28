@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Button, Card, Col, Form, Row } from "antd";
 import { useForm } from "react-hook-form";
-import { LockOutlined, MailOutlined, SaveOutlined } from "@ant-design/icons";
+import { Lock, Mail, Save } from "lucide-react";
 import { Context } from "../../store/context/context";
 import useHttp from "../../store/hooks/http/useHttp";
 import { requestErrorAlert } from "../../store/hooks/global/useAlert";
@@ -38,7 +38,7 @@ const ProfileForm = ({ title, icon, url, form, buttonText, onSaved, children }) 
             <form onSubmit={form.handleSubmit(save)} noValidate>
                 <Form component={false} layout="vertical">
                     {children}
-                    <Button type="primary" htmlType="submit" size="large" block loading={saving} icon={<SaveOutlined />}>
+                    <Button type="primary" htmlType="submit" size="large" block loading={saving} icon={<Save />}>
                         {buttonText}
                     </Button>
                 </Form>
@@ -72,7 +72,7 @@ const Profile = () => {
             <Col xs={24} lg={12}>
                 <ProfileForm
                     title="ელ. ფოსტის შეცვლა"
-                    icon={<MailOutlined />}
+                    icon={<Mail />}
                     url="profile/email"
                     form={emailForm}
                     buttonText="ელ. ფოსტის შენახვა"
@@ -93,7 +93,7 @@ const Profile = () => {
             <Col xs={24} lg={12}>
                 <ProfileForm
                     title="პაროლის შეცვლა"
-                    icon={<LockOutlined />}
+                    icon={<Lock />}
                     url="profile/password"
                     form={passwordForm}
                     buttonText="პაროლის შენახვა"

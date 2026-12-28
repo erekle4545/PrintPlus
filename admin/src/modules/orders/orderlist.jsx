@@ -1,15 +1,27 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Button, Card, Col, Form, Input, Row, Select, Space, Statistic, Table, Tooltip } from "antd";
-import { ClearOutlined, DeleteOutlined, EyeOutlined, SearchOutlined } from "@ant-design/icons";
+import { Button, Card, Col, DatePicker, Form, Input, Row, Select, Space, Statistic, Table, Tooltip } from "antd";
+import dayjs from "dayjs";
+import { BrushCleaning, Eye, FileSpreadsheet, Search, Trash2 } from "lucide-react";
 import useHttp from "../../store/hooks/http/useHttp";
 import { requestErrorAlert } from "../../store/hooks/global/useAlert";
 import toast, { feedback } from "../../components/ui/feedback";
 import { FieldBlock } from "../../components/ui/FormFields";
+import exportExcel from "../../common/exportExcel";
 import OrderDetailsModal from "./orderDetailsModal.jsx";
+import { orderSheets } from "./orderExcel";
 import { formatDate, formatPrice, statusOptions, StatusTag } from "./orderUtils";
 
 const ALL = { value: '', label: 'ყველა' };
-const DEFAULT_FILTERS = { status: '', paymentStatus: '', search: '' };
+const DEFAULT_FILTERS = { status: '', paymentStatus: '', search: '', from: null, to: null };
+
+/** სერვერზე გასაგზავნი ფილტრები – სიისთვისაც და Excel-ისთვისაც */
+const filterParams = (query) => ({
+    status: query.status || null,
+    payment_status: query.paymentStatus || null,
+    search: query.search || null,
+    from: query.from?.startOf('day').toISOString(),
+    to: query.to?.endOf('day').toISOString(),
+});
 
 const OrderList = () => {
     const http = useHttp();
@@ -24,6 +36,7 @@ const OrderList = () => {
     const [total, setTotal] = useState(0);
     const [selected, setSelected] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [exporting, setExporting] = useState(false);
     const [statusUpdating, setStatusUpdating] = useState(false);
     const [searchInput, setSearchInput] = useState('');
     const [query, setQuery] = useState({ page: 1, perPage: 15, ...DEFAULT_FILTERS });
@@ -44,9 +57,7 @@ const OrderList = () => {
         http.get(`admin/orders?page=${query.page}`, {
             params: {
                 per_page: query.perPage,
-                status: query.status || null,
-                payment_status: query.paymentStatus || null,
-                search: query.search || null
+                ...filterParams(query),
             }
         }).then((response) => {
             if (current !== requestId.current) return;
@@ -141,6 +152,21 @@ const OrderList = () => {
         });
     };
 
+    // მონიშნული შეკვეთები, ან თუ არაფერია მონიშნული – ყველა, რაც ფილტრით მოიძებნა
+    const downloadExcel = async () => {
+        setExporting(true);
+        try {
+            const { data } = await http.get('admin/orders/export', {
+                params: selected.length ? { ids: selected } : filterParams(query),
+            });
+            await exportExcel(`შეკვეთები ${dayjs().format('DD-MM-YYYY')}`, orderSheets(data.data, statuses, paymentStatuses));
+        } catch (err) {
+            requestErrorAlert(err);
+        } finally {
+            setExporting(false);
+        }
+    };
+
     const changeQuery = (changes) => setQuery((prev) => ({ ...prev, page: 1, ...changes }));
 
     const clear = () => {
@@ -184,10 +210,10 @@ const OrderList = () => {
             render: (_, order) => (
                 <Space>
                     <Tooltip title="ნახვა">
-                        <Button icon={<EyeOutlined />} aria-label="ნახვა" onClick={() => viewOrder(order.id)} />
+                        <Button icon={<Eye />} aria-label="ნახვა" onClick={() => viewOrder(order.id)} />
                     </Tooltip>
                     <Tooltip title="წაშლა">
-                        <Button danger icon={<DeleteOutlined />} aria-label="წაშლა" onClick={() => confirmDelete([order.id])} />
+                        <Button danger icon={<Trash2 />} aria-label="წაშლა" onClick={() => confirmDelete([order.id])} />
                     </Tooltip>
                 </Space>
             ),
@@ -219,19 +245,19 @@ const OrderList = () => {
             <Card title="შეკვეთები">
                 <Form component={false} layout="vertical">
                     <Row gutter={12} align="bottom">
-                        <Col xs={24} lg={9}>
+                        <Col xs={24} lg={8}>
                             <FieldBlock label="ძებნა" htmlFor="order-search">
                                 <Input
                                     id="order-search"
                                     allowClear
-                                    prefix={<SearchOutlined />}
+                                    prefix={<Search />}
                                     placeholder="ძებნა"
                                     value={searchInput}
                                     onChange={(e) => setSearchInput(e.target.value)}
                                 />
                             </FieldBlock>
                         </Col>
-                        <Col xs={24} sm={12} lg={5}>
+                        <Col xs={24} sm={12} lg={4}>
                             <FieldBlock label="შეკვეთის სტატუსი" htmlFor="order-status">
                                 <Select
                                     id="order-status"
@@ -241,7 +267,7 @@ const OrderList = () => {
                                 />
                             </FieldBlock>
                         </Col>
-                        <Col xs={24} sm={12} lg={5}>
+                        <Col xs={24} sm={12} lg={4}>
                             <FieldBlock label="გადახდის სტატუსი" htmlFor="order-payment-status">
                                 <Select
                                     id="order-payment-status"
@@ -251,19 +277,44 @@ const OrderList = () => {
                                 />
                             </FieldBlock>
                         </Col>
-                        <Col xs={24} lg={5}>
-                            <FieldBlock>
-                                <Button block icon={<ClearOutlined />} onClick={clear}>გასუფთავება</Button>
+                        <Col xs={12} lg={4}>
+                            <FieldBlock label="დღიდან" htmlFor="order-from">
+                                <DatePicker
+                                    id="order-from"
+                                    style={{ width: '100%' }}
+                                    format="DD/MM/YYYY"
+                                    value={query.from}
+                                    maxDate={query.to ?? undefined}
+                                    onChange={(from) => changeQuery({ from })}
+                                />
+                            </FieldBlock>
+                        </Col>
+                        <Col xs={12} lg={4}>
+                            <FieldBlock label="დღემდე" htmlFor="order-to">
+                                <DatePicker
+                                    id="order-to"
+                                    style={{ width: '100%' }}
+                                    format="DD/MM/YYYY"
+                                    value={query.to}
+                                    minDate={query.from ?? undefined}
+                                    onChange={(to) => changeQuery({ to })}
+                                />
                             </FieldBlock>
                         </Col>
                     </Row>
                 </Form>
 
-                {selected.length > 0 && (
-                    <Button danger icon={<DeleteOutlined />} className="bulk-delete" onClick={() => confirmDelete(selected)}>
-                        მონიშნულის წაშლა ({selected.length})
+                <Space wrap className="list-actions">
+                    <Button icon={<BrushCleaning />} onClick={clear}>გასუფთავება</Button>
+                    <Button icon={<FileSpreadsheet />} loading={exporting} disabled={!total} onClick={downloadExcel}>
+                        {selected.length ? `მონიშნულის Excel (${selected.length})` : `Excel-ში გადმოწერა (${total})`}
                     </Button>
-                )}
+                    {selected.length > 0 && (
+                        <Button danger icon={<Trash2 />} onClick={() => confirmDelete(selected)}>
+                            მონიშნულის წაშლა ({selected.length})
+                        </Button>
+                    )}
+                </Space>
 
                 <Table
                     rowKey="id"

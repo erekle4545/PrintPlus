@@ -52,6 +52,8 @@ interface Order {
     payment_method: string;
     total: number;
     subtotal: number;
+    discount: number;
+    promo_code: string | null;
     delivery_cost: number;
     items: OrderItem[];
 }
@@ -276,6 +278,11 @@ export default function OrderDetailPage() {
                 <p className="text_font mb-1">
                     <strong>{t("orders.subtotal")}:</strong> {order.subtotal} ₾
                 </p>
+                {order.discount > 0 && (
+                    <p className="text_font mb-1 text-success">
+                        <strong>{t("checkout.discount")} ({order.promo_code}):</strong> -{order.discount.toFixed(2)} ₾
+                    </p>
+                )}
                 <p className="text_font mb-1">
                     <strong>{t("orders.delivery_cost")}:</strong>{" "}
                     {order.delivery_cost} ₾

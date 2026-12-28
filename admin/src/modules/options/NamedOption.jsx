@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Input, Space } from 'antd';
-import { EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { Pencil, Plus } from 'lucide-react';
 import { FieldBlock } from '@/components/ui/FormFields';
 import toast from '@/components/ui/feedback';
 import OptionsLayout, { PriceField, priceTag } from './OptionsLayout';
@@ -79,7 +79,7 @@ const NamedOption = ({
                 <Button
                     block
                     type="primary"
-                    icon={editingId ? <EditOutlined /> : <PlusOutlined />}
+                    icon={editingId ? <Pencil /> : <Plus />}
                     onClick={handleSubmit}
                     loading={list.loading}
                     disabled={!name}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Badge, Button, Card, Empty, InputNumber, Tabs, Tooltip } from 'antd';
-import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import { Plus, Trash2 } from 'lucide-react';
 import Thumb from '../ui/Thumb';
 import AttributesDrawer from './AttributesDrawer';
 import { attributeTypes, toSelectedItem } from './attributeTypes';
@@ -37,7 +37,7 @@ export default function ProductAttributes({ value, onChange, includeMaterials = 
                 <Button
                     type="dashed"
                     block
-                    icon={<PlusOutlined />}
+                    icon={<Plus />}
                     onClick={() => setDrawerType(type)}
                 >
                     {type.addLabel}
@@ -67,7 +67,7 @@ export default function ProductAttributes({ value, onChange, includeMaterials = 
                                     <Button
                                         danger
                                         type="text"
-                                        icon={<DeleteOutlined />}
+                                        icon={<Trash2 />}
                                         aria-label="ამოღება"
                                         onClick={() => removeItem(type, item.id)}
                                     />

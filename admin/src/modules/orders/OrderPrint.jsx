@@ -82,6 +82,7 @@ const OrderPrint = ({ order, statuses }) => (
                     </tr>
                 ))}
                 <tr><td colSpan={3}>ქვეჯამი:</td><td>{formatPrice(order.subtotal)}</td></tr>
+                {order.discount > 0 && <tr><td colSpan={3}>ფასდაკლება ({order.promo_code}):</td><td>-{formatPrice(order.discount)}</td></tr>}
                 <tr><td colSpan={3}>მიწოდება:</td><td>{formatPrice(order.delivery_cost)}</td></tr>
                 <tr className="total-row"><td colSpan={3}>სულ:</td><td>{formatPrice(order.total)}</td></tr>
                 </tbody>

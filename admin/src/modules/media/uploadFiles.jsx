@@ -1,6 +1,6 @@
 import { useContext, useState } from "react";
 import { Button, Progress, Space, Upload } from 'antd';
-import { CloseOutlined, CloudUploadOutlined } from '@ant-design/icons';
+import { CloudUpload, X } from 'lucide-react';
 import { Context } from '../../store/context/context';
 import { requestErrorAlert } from "../../store/hooks/global/useAlert";
 import toast, { feedback } from "../../components/ui/feedback";
@@ -61,8 +61,8 @@ const UploadFiles = ({ request }) => {
         return (
             <Space wrap>
                 <span>არჩეულია {selectFile.length} ფაილი</span>
-                <Button type="primary" icon={<CloudUploadOutlined />} onClick={onFileUpload}>ატვირთვა</Button>
-                <Button icon={<CloseOutlined />} aria-label="არჩევანის გაუქმება" onClick={() => setSelectFile([])} />
+                <Button type="primary" icon={<CloudUpload />} onClick={onFileUpload}>ატვირთვა</Button>
+                <Button icon={<X />} aria-label="არჩევანის გაუქმება" onClick={() => setSelectFile([])} />
             </Space>
         );
     }
@@ -76,7 +76,7 @@ const UploadFiles = ({ request }) => {
                 return false;
             }}
         >
-            <Button type="primary" icon={<CloudUploadOutlined />}>აირჩიე ფაილი</Button>
+            <Button type="primary" icon={<CloudUpload />}>აირჩიე ფაილი</Button>
         </Upload>
     );
 };

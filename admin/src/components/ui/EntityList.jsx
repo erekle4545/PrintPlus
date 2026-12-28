@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Col, Input, Row, Select, Space, Table, Tooltip } from 'antd';
-import { ClearOutlined, DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined, TranslationOutlined } from '@ant-design/icons';
+import { BrushCleaning, Languages, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { Context } from '../../store/context/context';
 import useHttp from '../../store/hooks/http/useHttp';
 import { deleteAlert, requestErrorAlert } from '../../store/hooks/global/useAlert';
@@ -166,7 +166,7 @@ const EntityList = ({
                         <Link to={`/${resource}/edit/${item.id}`}>
                             <Button
                                 type={item.info ? 'default' : 'primary'}
-                                icon={item.info ? <EditOutlined /> : <TranslationOutlined />}
+                                icon={item.info ? <Pencil /> : <Languages />}
                                 aria-label={item.info ? 'რედაქტირება' : 'თარგმნა'}
                                 tabIndex={-1}
                             />
@@ -175,7 +175,7 @@ const EntityList = ({
                     <Tooltip title="წაშლა">
                         <Button
                             danger
-                            icon={<DeleteOutlined />}
+                            icon={<Trash2 />}
                             aria-label="წაშლა"
                             onClick={() => deleteAlert(item.id, deleteRows)}
                         />
@@ -189,7 +189,7 @@ const EntityList = ({
         <PageCard
             title={title}
             before={
-                <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/' + createLink)}>
+                <Button type="primary" icon={<Plus />} onClick={() => navigate('/' + createLink)}>
                     დამატება
                 </Button>
             }
@@ -212,7 +212,7 @@ const EntityList = ({
                 <Col xs={24} sm={12} lg={filterParam ? 9 : 14}>
                     <Input
                         allowClear
-                        prefix={<SearchOutlined />}
+                        prefix={<Search />}
                         placeholder="ძებნა"
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
@@ -233,14 +233,14 @@ const EntityList = ({
                     />
                 </Col>
                 <Col xs={24} sm={12} lg={filterParam ? 4 : 5}>
-                    <Button block icon={<ClearOutlined />} onClick={clear}>გასუფთავება</Button>
+                    <Button block icon={<BrushCleaning />} onClick={clear}>გასუფთავება</Button>
                 </Col>
             </Row>
 
             {selected.length > 0 && (
                 <Button
                     danger
-                    icon={<DeleteOutlined />}
+                    icon={<Trash2 />}
                     className="bulk-delete"
                     onClick={() => deleteAlert(selected, deleteRows)}
                 >

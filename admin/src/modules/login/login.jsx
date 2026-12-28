@@ -1,7 +1,7 @@
 import React, { useEffect, useContext, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Alert, Button, Card, Checkbox, Form, Input, Typography } from "antd";
-import { LockOutlined, UserOutlined } from "@ant-design/icons";
+import { Lock, User } from "lucide-react";
 import { Context } from "../../store/context/context";
 import { useLocation, useNavigate } from "react-router-dom";
 import useHttp from "../../store/hooks/http/useHttp";
@@ -124,7 +124,7 @@ const Login = () => {
                                         type="email"
                                         size="large"
                                         autoComplete="username"
-                                        prefix={<UserOutlined />}
+                                        prefix={<User />}
                                         placeholder={translate("enterEmail")}
                                     />
                                 </FieldBlock>
@@ -149,7 +149,7 @@ const Login = () => {
                                         id="login-password"
                                         size="large"
                                         autoComplete="current-password"
-                                        prefix={<LockOutlined />}
+                                        prefix={<Lock />}
                                         placeholder={translate("enterPassword")}
                                     />
                                 </FieldBlock>

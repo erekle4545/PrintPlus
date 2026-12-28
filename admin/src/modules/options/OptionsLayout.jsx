@@ -1,6 +1,6 @@
 import React from 'react';
 import { Badge, Button, Card, Col, Form, InputNumber, Row, Space, Table, Tag, Tooltip } from 'antd';
-import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
+import { Pencil, Trash2 } from 'lucide-react';
 import { FieldBlock } from '@/components/ui/FormFields';
 
 export const priceTag = (price) => (price
@@ -51,13 +51,13 @@ const OptionsLayout = ({ formTitle, form, listTitle, emptyText, list, columns, o
                 <Space>
                     {onEdit && (
                         <Tooltip title="რედაქტირება">
-                            <Button icon={<EditOutlined />} aria-label="რედაქტირება" onClick={() => onEdit(item)} />
+                            <Button icon={<Pencil />} aria-label="რედაქტირება" onClick={() => onEdit(item)} />
                         </Tooltip>
                     )}
                     <Tooltip title="წაშლა">
                         <Button
                             danger
-                            icon={<DeleteOutlined />}
+                            icon={<Trash2 />}
                             aria-label="წაშლა"
                             disabled={editingId === item.id}
                             onClick={() => list.remove(item.id)}

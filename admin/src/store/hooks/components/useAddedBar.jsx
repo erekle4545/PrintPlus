@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Link, useParams } from "react-router-dom";
 import { Button, Card, Empty, Spin, Typography } from 'antd';
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { deleteAlert, requestErrorAlert } from "../global/useAlert";
 import useHttp from "../http/useHttp";
 import { Context } from "../../context/context";
@@ -64,7 +64,7 @@ const UseAddedBar = ({ name, getUrl, deleteUrl }) => {
                         <Button
                             size="small"
                             tabIndex={-1}
-                            icon={item.info ? <EditOutlined /> : <PlusOutlined />}
+                            icon={item.info ? <Pencil /> : <Plus />}
                             aria-label={item.info ? 'რედაქტირება' : 'თარგმნა'}
                         />
                     </Link>
@@ -73,7 +73,7 @@ const UseAddedBar = ({ name, getUrl, deleteUrl }) => {
                     size="small"
                     danger
                     disabled={editing}
-                    icon={<DeleteOutlined />}
+                    icon={<Trash2 />}
                     aria-label="წაშლა"
                     onClick={() => deleteAlert(item.id, deletePage)}
                 />

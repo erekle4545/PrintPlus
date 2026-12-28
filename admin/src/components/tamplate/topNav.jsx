@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Dropdown, Input, Layout, Space } from "antd";
-import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, SearchOutlined, SettingOutlined, ToolOutlined, UserOutlined } from "@ant-design/icons";
+import { LogOut, PanelLeftClose, PanelLeftOpen, Search, Settings, User, Wrench } from "lucide-react";
 import { Context } from "../../store/context/context";
 import useHttp from "../../store/hooks/http/useHttp";
 import topNavLangData from '../../language/langs/topNavLang.json';
@@ -67,10 +67,10 @@ const TopNav = () => {
 
     const settingsMenu = {
         items: [
-            { key: 'profile', icon: <UserOutlined />, label: 'პროფილი', onClick: () => navigate(`/${RouteLinks.profile}`) },
-            { key: 'settings', icon: <ToolOutlined />, label: 'პარამეტრები', onClick: () => navigate(`/${RouteLinks.editSettings}`) },
+            { key: 'profile', icon: <User />, label: 'პროფილი', onClick: () => navigate(`/${RouteLinks.profile}`) },
+            { key: 'settings', icon: <Wrench />, label: 'პარამეტრები', onClick: () => navigate(`/${RouteLinks.editSettings}`) },
             { type: 'divider' },
-            { key: 'logout', icon: <LogoutOutlined />, label: 'გასვლა', danger: true, onClick: logout },
+            { key: 'logout', icon: <LogOut />, label: 'გასვლა', danger: true, onClick: logout },
         ],
     };
 
@@ -79,11 +79,11 @@ const TopNav = () => {
             <Space size={12}>
                 <Button
                     type="text"
-                    icon={toggled ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+                    icon={toggled ? <PanelLeftOpen /> : <PanelLeftClose />}
                     aria-label="მენიუ"
                     onClick={() => dispatch({ type: 'MENU_BOX', payload: toggled ? '' : 'toggled' })}
                 />
-                <Input className="header-search" prefix={<SearchOutlined />} placeholder={translate('search')} />
+                <Input className="header-search" prefix={<Search />} placeholder={translate('search')} />
             </Space>
             <Space size={4}>
                 <Dropdown menu={langMenu} trigger={['click']} placement="bottomRight">
@@ -92,7 +92,7 @@ const TopNav = () => {
                     </Button>
                 </Dropdown>
                 <Dropdown menu={settingsMenu} trigger={['click']} placement="bottomRight">
-                    <Button type="text" aria-label="ანგარიში" icon={<SettingOutlined />} />
+                    <Button type="text" aria-label="ანგარიში" icon={<Settings />} />
                 </Dropdown>
             </Space>
         </Layout.Header>

@@ -1,5 +1,6 @@
 export const RouteLinks = {
     dictionary:'dictionary',
+    promoCodes:'promo-codes',
     lang:'lang',
     createPage:'page/create',
     pages:'pages',

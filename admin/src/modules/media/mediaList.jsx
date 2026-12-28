@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Button, Card, Checkbox, Col, DatePicker, Empty, Input, Pagination, Row, Select, Space, Spin, Tag, Tooltip } from 'antd';
-import { ClearOutlined, DeleteOutlined, EyeOutlined, LinkOutlined, SearchOutlined, UserOutlined } from '@ant-design/icons';
+import { BrushCleaning, Eye, LinkIcon, Search, Trash2, User } from 'lucide-react';
 import dayjs from 'dayjs';
 import useHttp from "../../store/hooks/http/useHttp";
 import UploadFiles from "./uploadFiles";
@@ -137,7 +137,7 @@ const MediaList = ({ isModal = false }) => {
                 <Col xs={24} sm={12} lg={5}>
                     <Input
                         allowClear
-                        prefix={<SearchOutlined />}
+                        prefix={<Search />}
                         placeholder="ფაილის სახელი..."
                         value={search.searchName}
                         onChange={(e) => setSearch((prev) => ({ ...prev, searchName: e.target.value }))}
@@ -146,7 +146,7 @@ const MediaList = ({ isModal = false }) => {
                 <Col xs={24} sm={12} lg={5}>
                     <Input
                         allowClear
-                        prefix={<UserOutlined />}
+                        prefix={<User />}
                         placeholder="მომხმარებლის სახელი..."
                         value={search.searchUser}
                         onChange={(e) => setSearch((prev) => ({ ...prev, searchUser: e.target.value }))}
@@ -183,7 +183,7 @@ const MediaList = ({ isModal = false }) => {
                     <Tooltip title="ფილტრების გასუფთავება">
                         <Button
                             block
-                            icon={<ClearOutlined />}
+                            icon={<BrushCleaning />}
                             aria-label="ფილტრების გასუფთავება"
                             disabled={!hasActiveFilters}
                             onClick={clearFilters}
@@ -205,7 +205,7 @@ const MediaList = ({ isModal = false }) => {
                     ))}
                 </Space>
                 {check.length > 0 && (
-                    <Button danger icon={<DeleteOutlined />} onClick={() => deleteAlert(check, deleteRows)}>
+                    <Button danger icon={<Trash2 />} onClick={() => deleteAlert(check, deleteRows)}>
                         წაშლა ({check.length})
                     </Button>
                 )}
@@ -235,7 +235,7 @@ const MediaList = ({ isModal = false }) => {
                                 <div className="media-info">
                                     <div className="media-name" title={item.name}>{item.name}</div>
                                     {item.user && (
-                                        <div className="media-meta" title={item.user.name}><UserOutlined /> {item.user.name}</div>
+                                        <div className="media-meta" title={item.user.name}><User /> {item.user.name}</div>
                                     )}
                                     <div className="media-meta">{formatDate(item.created_at)}</div>
                                     <div className="media-actions">
@@ -243,7 +243,7 @@ const MediaList = ({ isModal = false }) => {
                                             <Button
                                                 type="text"
                                                 size="small"
-                                                icon={<EyeOutlined />}
+                                                icon={<Eye />}
                                                 aria-label="ნახვა"
                                                 onClick={() => window.open(FileEndpoint + '/' + item.output_path, '_blank')}
                                             />
@@ -252,7 +252,7 @@ const MediaList = ({ isModal = false }) => {
                                             <Button
                                                 type="text"
                                                 size="small"
-                                                icon={<LinkOutlined />}
+                                                icon={<LinkIcon />}
                                                 aria-label="ლინკის კოპირება"
                                                 onClick={() => {
                                                     navigator.clipboard?.writeText(FileEndpoint + '/' + item.output_path)
@@ -266,7 +266,7 @@ const MediaList = ({ isModal = false }) => {
                                                 type="text"
                                                 danger
                                                 size="small"
-                                                icon={<DeleteOutlined />}
+                                                icon={<Trash2 />}
                                                 aria-label="წაშლა"
                                                 onClick={() => deleteAlert(item.id, deleteRows)}
                                             />

@@ -24,6 +24,9 @@ class Order extends Model
         'notes',
         'payment_method',
         'subtotal',
+        'promo_code_id',
+        'promo_code',
+        'discount',
         'delivery_cost',
         'total',
         'status',
@@ -39,6 +42,7 @@ class Order extends Model
         'latitude' => 'decimal:8',
         'longitude' => 'decimal:8',
         'subtotal' => 'decimal:2',
+        'discount' => 'decimal:2',
         'delivery_cost' => 'decimal:2',
         'total' => 'decimal:2',
         'created_at' => 'datetime',
@@ -148,7 +152,7 @@ class Order extends Model
      */
     public function isFullyRefunded(): bool
     {
-        return $this->payment_status === 'refunded' || $this->refunded_amount >= $this->total;
+        return $this->payment_status === 'refunded' || ($this->hasRefunds() && $this->refunded_amount >= $this->total);
     }
 
     /**

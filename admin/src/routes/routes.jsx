@@ -38,6 +38,7 @@ import Extras from "@/modules/options/extras.jsx";
 import Materials from "@/modules/options/materials.jsx";
 import PrintType from "@/modules/options/printType.jsx";
 import OrderList from "@/modules/orders/orderlist.jsx";
+import PromoCodes from "@/modules/promo/promoCodes.jsx";
 
 function Router() {
     return (
@@ -60,6 +61,7 @@ function Router() {
                     <Route path="menu" element={<MenuList />} />
                     <Route path="menu/edit/:id" element={<MenuList />} />
                     <Route path={'orders'}  element={<OrderList />} />
+                    <Route path="promo-codes" element={<PromoCodes />} />
 
 
                      {/*Options*/}

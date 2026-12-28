@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\API\Web\Order;
 
+use App\Exceptions\PromoCodeException;
 use App\Http\Controllers\Controller;
 use App\Models\Core\Order;
 use App\Models\Core\OrderItem;
 use App\Models\Core\Cover;
 use App\Models\Core\Cart;
+use App\Services\PromoCodeService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -63,6 +65,7 @@ class OrderController extends Controller
             'payment_method' => 'required|in:cash,card,bank_transfer',
             'cart_ids' => 'required|array|min:1',
             'cart_ids.*' => 'required|integer',
+            'promo_code' => 'nullable|string|max:50',
             'total' => 'required|numeric|min:0',
         ]);
 
@@ -76,6 +79,8 @@ class OrderController extends Controller
 
         try {
             $order = $this->withFreeNumber(fn () => DB::transaction(fn () => $this->createOrder($request), 3));
+        } catch (PromoCodeException $e) {
+            return $e->render();
         } catch (\Throwable $e) {
             Log::error('Order creation error: ' . $e->getMessage());
 
@@ -111,6 +116,7 @@ class OrderController extends Controller
 
     /**
      * @return Order|null null when the cart is not the one the customer has seen
+     * @throws PromoCodeException
      */
     private function createOrder(Request $request): ?Order
     {
@@ -120,11 +126,19 @@ class OrderController extends Controller
         $cartItems = Cart::whereIn('id', $cartIds)->where('user_id', $userId)->lockForUpdate()->get();
 
         // The price is taken from the cart; the total from the browser only shows what the customer has agreed to
-        $total = round($cartItems->sum(fn ($item) => $item->price * $item->quantity), 2);
+        $subtotal = Cart::subtotal($cartItems);
 
-        if ($cartItems->isEmpty()
-            || $cartItems->count() !== count($cartIds)
-            || abs($total - (float) $request->total) > 0.01) {
+        if ($cartItems->isEmpty() || $cartItems->count() !== count($cartIds)) {
+            return null;
+        }
+
+        $promo = $request->promo_code
+            ? app(PromoCodeService::class)->find($request->promo_code, $userId, $subtotal, true)
+            : null;
+        $discount = $promo ? $promo->discountFor($subtotal) : 0;
+        $total = round($subtotal - $discount, 2);
+
+        if (abs($total - (float) $request->total) > 0.01) {
             return null;
         }
 
@@ -143,10 +157,16 @@ class OrderController extends Controller
             'longitude' => $request->longitude,
             'notes' => $request->notes,
             'payment_method' => $request->payment_method,
-            'subtotal' => $total,
+            'subtotal' => $subtotal,
+            'promo_code_id' => $promo?->id,
+            'promo_code' => $promo?->code,
+            'discount' => $discount,
             'delivery_cost' => 0,
             'total' => $total,
             'status' => 'pending',
+            // The code can take off the whole price: there is nothing to pay
+            'payment_status' => $total > 0 ? 'pending' : 'paid',
+            'paid_at' => $total > 0 ? null : now(),
         ]);
 
         foreach ($cartItems as $cartItem) {
@@ -218,6 +238,8 @@ class OrderController extends Controller
                 'payment_method' => $order->payment_method,
                 'delivery_cost' => $order->delivery_cost,
                 'subtotal' => $order->subtotal,
+                'promo_code' => $order->promo_code,
+                'discount' => (float) $order->discount,
                 'payment_status' => $order->payment_status,
                 'payment_status_color' => $order->payment_status_color,
                 'payment_status_label' => $order->payment_status_label,

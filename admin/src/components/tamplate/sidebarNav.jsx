@@ -2,21 +2,22 @@ import React, { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button, Drawer, Grid, Layout, Menu } from "antd";
 import {
-    AppstoreOutlined,
-    BarsOutlined,
-    BookOutlined,
-    CloseOutlined,
-    EnvironmentOutlined,
-    FileTextOutlined,
-    FolderOpenOutlined,
-    GlobalOutlined,
-    HomeOutlined,
-    LayoutOutlined,
-    OrderedListOutlined,
-    ShoppingCartOutlined,
-    TagsOutlined,
-    UserOutlined,
-} from "@ant-design/icons";
+    BookOpen,
+    FileText,
+    FolderOpen,
+    Gift,
+    Globe,
+    House,
+    LayoutGrid,
+    LayoutTemplate,
+    ListOrdered,
+    MapPin,
+    ShoppingCart,
+    Tags,
+    TextAlignStart,
+    User,
+    X,
+} from "lucide-react";
 import Draggable from 'react-draggable';
 import { Context } from "../../store/context/context";
 import LangData from "../../language/langs/nuvLang.json";
@@ -52,7 +53,7 @@ const NoteCard = ({ note, onClose }) => {
                     type="text"
                     size="small"
                     className="note-close"
-                    icon={<CloseOutlined />}
+                    icon={<X />}
                     aria-label="დახურვა"
                     onClick={onClose}
                 />
@@ -113,19 +114,20 @@ const SidebarNav = () => {
 
     const sections = [
         section('home', [
-            link('dashboard', translate('dashboard'), <HomeOutlined />),
-            link('orders', translate('orders'), <ShoppingCartOutlined />),
+            link('dashboard', translate('dashboard'), <House />),
+            link('orders', translate('orders'), <ShoppingCart />),
+            link(RouteLinks.promoCodes, translate('promoCodes'), <Gift />),
         ]),
         section('catalog', [
-            group('product', translate('products'), <TagsOutlined />, [
+            group('product', translate('products'), <Tags />, [
                 link(RouteLinks.products, translate('all')),
                 link(RouteLinks.createProduct, translate('add')),
             ]),
-            group('category', translate('category'), <AppstoreOutlined />, [
+            group('category', translate('category'), <LayoutGrid />, [
                 link(RouteLinks.categories, translate('all')),
                 link(RouteLinks.createCategory, translate('add')),
             ]),
-            group('options', translate('options'), <OrderedListOutlined />, [
+            group('options', translate('options'), <ListOrdered />, [
                 link(RouteLinks.colors, translate('colors')),
                 link(RouteLinks.sizes, translate('sizes')),
                 link(RouteLinks.materials, translate('materials')),
@@ -134,24 +136,24 @@ const SidebarNav = () => {
             ]),
         ]),
         section('site', [
-            link('menu', translate('menu'), <BarsOutlined />),
-            group('page', translate('page'), <FileTextOutlined />, [
+            link('menu', translate('menu'), <TextAlignStart />),
+            group('page', translate('page'), <FileText />, [
                 link(RouteLinks.pages, translate('all')),
                 link(RouteLinks.createPage, translate('add')),
             ]),
-            group('content', translate('content'), <LayoutOutlined />, [
+            group('content', translate('content'), <LayoutTemplate />, [
                 link(RouteLinks.sliders, translate('slider')),
                 link(RouteLinks.posts, translate('article')),
                 link(RouteLinks.services, translate('services')),
                 link(RouteLinks.gallery, translate('gallery')),
             ]),
-            link('media-files', translate('media'), <FolderOpenOutlined />),
-            link(RouteLinks.editSettings, translate('contact'), <EnvironmentOutlined />),
+            link('media-files', translate('media'), <FolderOpen />),
+            link(RouteLinks.editSettings, translate('contact'), <MapPin />),
         ]),
         section('settings', [
-            link(RouteLinks.users, translate('users'), <UserOutlined />),
-            link(RouteLinks.lang, translate('language'), <GlobalOutlined />),
-            link(RouteLinks.dictionary, translate('dictionary'), <BookOutlined />),
+            link(RouteLinks.users, translate('users'), <User />),
+            link(RouteLinks.lang, translate('language'), <Globe />),
+            link(RouteLinks.dictionary, translate('dictionary'), <BookOpen />),
         ]),
     ];
 

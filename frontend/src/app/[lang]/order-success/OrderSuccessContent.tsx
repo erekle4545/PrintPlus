@@ -33,6 +33,8 @@ interface OrderDetails {
     city: string | null;
     notes: string;
     total: number;
+    discount: number;
+    promo_code: string | null;
     payment_method: string;
     payment_status: string;
     transaction_id: string | null;
@@ -292,6 +294,13 @@ export default function OrderSuccessContent() {
                                 </div>
                             ))}
                         </div>
+
+                        {order.discount > 0 && (
+                            <div className="d-flex justify-content-between mt-3 text-success">
+                                <span>{t('checkout.discount')} ({order.promo_code}):</span>
+                                <strong>-{order.discount.toFixed(2)} ₾</strong>
+                            </div>
+                        )}
 
                         <div className={styles.totalRow}>
                             <strong>{t('order.total')}:</strong>

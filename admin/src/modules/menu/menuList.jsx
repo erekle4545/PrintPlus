@@ -3,7 +3,7 @@ import Nestable from 'react-nestable';
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useForm } from 'react-hook-form';
 import { Button, Card, Col, Form, Row, Spin, Tag, Tooltip } from "antd";
-import { DeleteOutlined, EditOutlined, PlusOutlined, SaveOutlined } from "@ant-design/icons";
+import { Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { checkTranslate, slugGenerate, translate } from "../../store/hooks/useMix";
 import { deleteAlert, requestErrorAlert } from "../../store/hooks/global/useAlert";
 import { Context } from "../../store/context/context";
@@ -165,7 +165,7 @@ const MenuList = () => {
                     <Tooltip title="აქ დამატება">
                         <Button
                             size="small"
-                            icon={<PlusOutlined />}
+                            icon={<Plus />}
                             aria-label={`დამატება: ${place.title}`}
                             onClick={() => navigate('/menu', { state: { position: type } })}
                         />
@@ -199,7 +199,7 @@ const MenuList = () => {
                     <Button
                         type="text"
                         size="small"
-                        icon={<EditOutlined />}
+                        icon={<Pencil />}
                         aria-label="რედაქტირება"
                         disabled={editing}
                         onClick={() => navigate(`/menu/edit/${item.id}`)}
@@ -208,7 +208,7 @@ const MenuList = () => {
                         type="text"
                         size="small"
                         danger
-                        icon={<DeleteOutlined />}
+                        icon={<Trash2 />}
                         aria-label="წაშლა"
                         disabled={editing}
                         onClick={() => deleteAlert(item.id, deleteMenu)}
@@ -295,7 +295,7 @@ const MenuList = () => {
                                         />
                                     </FieldBlock>
                                 </FormColumns>
-                                <Button type="primary" htmlType="submit" size="large" icon={<SaveOutlined />} loading={saving}>
+                                <Button type="primary" htmlType="submit" size="large" icon={<Save />} loading={saving}>
                                     {translate('saveButton', lang)}
                                 </Button>
                             </Form>

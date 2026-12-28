@@ -204,6 +204,11 @@
     "US": "Orders",
     "RU": "Заказы"
   },
+  "promoCodes": {
+    "GE": "პრომო კოდები",
+    "US": "Promo codes",
+    "RU": "Промокоды"
+  },
   "catalog": {
     "GE": "კატალოგი",
     "US": "Catalogue",

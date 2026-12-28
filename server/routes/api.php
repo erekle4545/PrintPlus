@@ -162,12 +162,20 @@ Route::group(['prefix' => 'v1','middleware'=>['auth:sanctum','role:super_admin']
         Route::apiResource('materials', MaterialsController::class);
         Route::apiResource('print-types', PrintTypeController::class);
 
+        // promo codes
+        Route::post('promo-codes/generate', [\App\Http\Controllers\API\Admin\PromoCodeController::class, 'generate']);
+        Route::get('promo-codes/export', [\App\Http\Controllers\API\Admin\PromoCodeController::class, 'export']);
+        Route::get('promo-codes/batches', [\App\Http\Controllers\API\Admin\PromoCodeController::class, 'batches']);
+        Route::delete('promo-codes/batches', [\App\Http\Controllers\API\Admin\PromoCodeController::class, 'destroyBatch']);
+        Route::apiResource('promo-codes', \App\Http\Controllers\API\Admin\PromoCodeController::class)->except('show');
+
         // orders
 
         Route::get('admin/orders', [App\Http\Controllers\API\Admin\OrderController::class, 'index']);
         Route::get('admin/orders/config/statuses', [App\Http\Controllers\API\Admin\OrderController::class, 'getStatuses']);
         Route::get('admin/orders/config/payment-statuses', [App\Http\Controllers\API\Admin\OrderController::class, 'getPaymentStatuses']); // NEW
         Route::get('admin/orders/statistics', [App\Http\Controllers\API\Admin\OrderController::class, 'statistics']);
+        Route::get('admin/orders/export', [App\Http\Controllers\API\Admin\OrderController::class, 'export']);
         Route::get('admin/orders/{id}', [App\Http\Controllers\API\Admin\OrderController::class, 'show']);
         Route::get('admin/orders/{id}/transactions', [App\Http\Controllers\API\Admin\OrderController::class, 'getOrderTransactions']); // NEW
         Route::put('admin/orders/{id}/status', [App\Http\Controllers\API\Admin\OrderController::class, 'updateStatus']);
@@ -269,6 +277,10 @@ Route::prefix('web')->middleware('auth:sanctum')->group(function () {
     Route::prefix('config')->group(function () {
         Route::get('checkout', [ConfigController::class, 'getCheckoutConfig']);
     });
+
+    // Limited, so that nobody can guess the codes
+    Route::post('/promo-codes/check', [\App\Http\Controllers\API\Web\Order\PromoCodeController::class, 'check'])
+        ->middleware('throttle:20,1,promo');
 
     // orders
     Route::prefix('orders')->group(function () {

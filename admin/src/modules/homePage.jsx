@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Col, Row, Typography } from "antd";
-import { FileTextOutlined, FolderOpenOutlined, PictureOutlined, TeamOutlined } from "@ant-design/icons";
+import { FileText, FolderOpen, ImageIcon, Users } from "lucide-react";
 import { Context } from "../store/context/context";
 import useHttp from "../store/hooks/http/useHttp";
 import dashboardLang from "../language/langs/dashboardLang.json";
@@ -34,10 +34,10 @@ const HomePage = () => {
     }, []);
 
     const dashboardCards = [
-        { title: 'გვერდები', value: data.pages, icon: <FileTextOutlined />, color: '#2f6fed' },
-        { title: 'მომხმარებლები', value: data.users, icon: <TeamOutlined />, color: '#28a745' },
-        { title: 'კატეგორიები', value: data.categories, icon: <FolderOpenOutlined />, color: '#fd7e14' },
-        { title: 'ფაილები', value: data.files, icon: <PictureOutlined />, color: '#6f42c1' },
+        { title: 'გვერდები', value: data.pages, icon: <FileText />, color: '#2f6fed' },
+        { title: 'მომხმარებლები', value: data.users, icon: <Users />, color: '#28a745' },
+        { title: 'კატეგორიები', value: data.categories, icon: <FolderOpen />, color: '#fd7e14' },
+        { title: 'ფაილები', value: data.files, icon: <ImageIcon />, color: '#6f42c1' },
     ];
 
     return (

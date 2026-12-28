@@ -8,6 +8,7 @@ use App\Models\Core\Order;
 use App\Models\Core\OrderItem;
 use App\Models\Core\Cover;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -19,14 +20,50 @@ class OrderController extends Controller
      */
     public function index(Request $request)
     {
-        // პაგინაციის პარამეტრები
-        $perPage = $request->input('per_page', 15);
+        $orders = $this->filtered($request)
+            ->with(['items.product', 'items.covers', 'user', 'transactions'])
+            ->paginate($request->input('per_page', 15));
+
+        return response()->json([
+            'success' => true,
+            'data' => $orders,
+        ]);
+    }
+
+    /**
+     * ფილტრით ნაპოვნი (ან მონიშნული) ყველა შეკვეთა Excel ფაილისთვის
+     */
+    public function export(Request $request)
+    {
+        $orders = $this->filtered($request)
+            ->with('items')
+            ->when($request->input('ids'), fn ($query, $ids) => $query->whereIn('id', $ids))
+            ->get()
+            ->each
+            ->setAppends(['payment_method_name']);
+
+        return response()->json([
+            'success' => true,
+            'data' => $orders,
+        ]);
+    }
+
+    /**
+     * შეკვეთები სიის ფილტრებით, ახალი თავში
+     */
+    private function filtered(Request $request)
+    {
+        $request->validate([
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
+            'ids' => 'nullable|array',
+        ]);
+
         $status = $request->input('status');
         $paymentStatus = $request->input('payment_status');
         $search = $request->input('search');
 
-        $query = Order::with(['items.product', 'items.covers', 'user', 'transactions'])
-            ->orderBy('created_at', 'desc');
+        $query = Order::orderBy('created_at', 'desc');
 
         // სტატუსის ფილტრი
         if ($status) {
@@ -44,16 +81,19 @@ class OrderController extends Controller
                 $q->where('order_number', 'like', "%{$search}%")
                     ->orWhere('name', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('promo_code', 'like', "%{$search}%");
             });
         }
 
-        $orders = $query->paginate($perPage);
+        // პერიოდის ფილტრი: ბრაუზერი თავისი დროის სარტყლით აგზავნის
+        foreach (['from' => '>=', 'to' => '<='] as $field => $operator) {
+            if ($request->input($field)) {
+                $query->where('created_at', $operator, Carbon::parse($request->input($field))->setTimezone(config('app.timezone')));
+            }
+        }
 
-        return response()->json([
-            'success' => true,
-            'data' => $orders,
-        ]);
+        return $query;
     }
 
     /**
