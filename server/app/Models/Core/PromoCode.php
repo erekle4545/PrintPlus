@@ -48,6 +48,8 @@ class PromoCode extends Model
         return $query
             ->when($batch, fn ($query) => $query->where('batch', $batch))
             ->when($search, function ($query) use ($search) {
+                // "_" is an ordinary character of a code
+                $search = addcslashes($search, '%_\\');
                 $query->where(function ($query) use ($search) {
                     $query->where('code', 'like', "%{$search}%")
                         ->orWhere('batch', 'like', "%{$search}%")

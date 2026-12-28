@@ -13,7 +13,7 @@ export const SwitchRow = ({ label, checked, onChange, disabled, id }) => (
 );
 
 /** დამატება/რედაქტირების გვერდის ჩარჩო: მთავარი ბარათი და გვერდითა პანელი */
-const EntityForm = ({ title, onSubmit, loading, saving, alert, switches, tabs, activeTab, onTabChange, aside, children }) => {
+const EntityForm = ({ title, onSubmit, loading, saving, canSave = true, alert, switches, tabs, activeTab, onTabChange, aside, children }) => {
     const params = useParams();
     const leave = params.id || localStorage.getItem('sureAlert') === '1' ? null : true;
 
@@ -38,7 +38,7 @@ const EntityForm = ({ title, onSubmit, loading, saving, alert, switches, tabs, a
                     <Col xs={24} lg={7} xl={6}>
                         <div className="form-aside">
                             <Card size="small">
-                                <UseButtonBar loading={saving} />
+                                <UseButtonBar loading={saving} disabled={!canSave} />
                                 {switches}
                             </Card>
                             {aside}

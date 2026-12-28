@@ -69,6 +69,9 @@ class Order extends Model
 
     public function scopeSearch($query, string $search)
     {
+        // "%" და "_" ჩვეულებრივი სიმბოლოებია მათთვის, ვინც ეძებს
+        $search = addcslashes($search, '%_\\');
+
         return $query->where(function ($query) use ($search) {
             $query->where('order_number', 'like', "%{$search}%")
                 ->orWhere('name', 'like', "%{$search}%")

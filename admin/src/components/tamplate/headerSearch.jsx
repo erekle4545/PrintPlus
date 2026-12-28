@@ -143,7 +143,7 @@ const HeaderSearch = () => {
                 navigate(path);
             }}
         >
-            <Input allowClear prefix={<Search />} placeholder={translate('search')} aria-label={translate('search')} />
+            <Input allowClear maxLength={100} prefix={<Search />} placeholder={translate('search')} aria-label={translate('search')} />
         </AutoComplete>
     );
 };

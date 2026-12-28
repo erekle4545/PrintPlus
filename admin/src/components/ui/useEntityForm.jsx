@@ -34,10 +34,13 @@ const useEntityForm = ({ resource, label, defaults, textKey, getValues, getPaylo
     const [covers, setCovers] = useState([]);
     const [notTranslated, setNotTranslated] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [loaded, setLoaded] = useState(false);
     const [saving, setSaving] = useState(false);
     const [savedCount, setSavedCount] = useState(0);
 
     const activeLang = state.form_active_lang;
+    // სანამ ჩანაწერი არ ჩაიტვირთება, ფორმაში სხვა ჩანაწერის ან ენის მონაცემებია
+    const canSave = !id || loaded;
 
     const loadOptions = () => {
         http.get(`options/${resource}`).then((response) => {
@@ -50,6 +53,7 @@ const useEntityForm = ({ resource, label, defaults, textKey, getValues, getPaylo
     const loadItem = () => {
         const current = ++requestId.current;
         setLoading(true);
+        setLoaded(false);
         http.get(`${resource}/${id}`, {
             params: { language_id: activeLang.activeLangId || null },
         }).then((response) => {
@@ -62,6 +66,7 @@ const useEntityForm = ({ resource, label, defaults, textKey, getValues, getPaylo
             setStatus(data.status === 1);
             setCovers(data.info?.covers ?? []);
             onLoad?.(data);
+            setLoaded(true);
         }).catch((err) => {
             if (current === requestId.current) requestErrorAlert(err);
         }).finally(() => {
@@ -70,6 +75,7 @@ const useEntityForm = ({ resource, label, defaults, textKey, getValues, getPaylo
     };
 
     const save = (values) => {
+        if (!canSave) return undefined;
         const selectedCovers = Array.isArray(state.selected_covers) ? state.selected_covers : null;
         const payload = {
             ...values,
@@ -90,11 +96,13 @@ const useEntityForm = ({ resource, label, defaults, textKey, getValues, getPaylo
         }).catch(requestErrorAlert).finally(() => setSaving(false));
     };
 
-    // რედაქტირებიდან დამატებაზე გადასვლისას წინა ჩანაწერის მონაცემები არ უნდა დარჩეს
+    // სხვა ჩანაწერზე ან დამატებაზე გადასვლისას წინა ჩანაწერის მონაცემები არ უნდა დარჩეს
     useEffect(() => {
-        if (id) return;
         requestId.current += 1;
         setLoading(false);
+        reset(defaults);
+        setText('');
+        onReset?.();
         setCovers([]);
         setStatus(true);
         setNotTranslated(false);
@@ -126,6 +134,7 @@ const useEntityForm = ({ resource, label, defaults, textKey, getValues, getPaylo
             onSubmit: handleSubmit(save),
             loading,
             saving,
+            canSave,
             alert: checkTranslate(notTranslated, id, activeLang.label),
         },
     };

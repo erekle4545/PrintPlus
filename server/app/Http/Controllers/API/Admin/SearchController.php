@@ -39,8 +39,7 @@ class SearchController extends Controller
     {
         $request->validate(['search' => 'required|string|min:2|max:100']);
 
-        // "%" and "_" are ordinary characters for the one who types them
-        $search = addcslashes(trim($request->search), '%_\\');
+        $search = $request->search;
 
         $groups = [
             $this->group('order', Order::search($search), fn ($order) => [
@@ -69,6 +68,8 @@ class SearchController extends Controller
      */
     private function content(string $type, string $model, string $column, string $search): array
     {
+        // "%" and "_" are ordinary characters for the one who types them
+        $search = addcslashes($search, '%_\\');
         $matches = fn ($query) => $query->where($column, 'like', "%{$search}%");
 
         return $this->group(
