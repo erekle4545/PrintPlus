@@ -5,6 +5,7 @@ import { translate } from "../../store/hooks/useMix";
 import { Context } from "../../store/context/context";
 import useHttp from "../../store/hooks/http/useHttp";
 import { deleteAlert, requestErrorAlert } from "../../store/hooks/global/useAlert";
+import useUrlParam from "../../store/hooks/global/useUrlParam";
 import PageCard from "../../components/ui/PageCard";
 
 const Users = () => {
@@ -61,6 +62,11 @@ const Users = () => {
         setSearchInput('');
         changeQuery({ keyword: '', status: null });
     };
+
+    useUrlParam('search', (keyword) => {
+        setSearchInput(keyword);
+        changeQuery({ keyword, status: null });
+    });
 
     useEffect(() => {
         if (searchInput === query.keyword) return undefined;

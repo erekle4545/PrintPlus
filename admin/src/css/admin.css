@@ -182,7 +182,28 @@ body {
 }
 
 .header-search {
-    max-width: 320px;
+    width: 320px;
+}
+
+.header-search-popup {
+    width: min(440px, calc(100vw - 20px)) !important;
+}
+
+.search-item {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 10px;
+}
+
+.search-item strong,
+.search-item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.search-empty {
+    padding: 12px;
+    text-align: center;
 }
 
 .app-content {
@@ -891,7 +912,12 @@ body {
     }
 
     .header-search {
-        max-width: 170px;
+        width: 170px;
+    }
+
+    /* ველი მარცხენა კიდესთან არ იწყება, სია კი მთელ ეკრანს იკავებს */
+    .header-search-popup {
+        left: 10px !important;
     }
 
     .attr-item {

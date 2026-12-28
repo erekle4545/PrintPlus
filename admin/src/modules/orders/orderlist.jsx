@@ -4,6 +4,7 @@ import dayjs from "dayjs";
 import { BrushCleaning, Eye, FileSpreadsheet, Search, Trash2 } from "lucide-react";
 import useHttp from "../../store/hooks/http/useHttp";
 import { requestErrorAlert } from "../../store/hooks/global/useAlert";
+import useUrlParam from "../../store/hooks/global/useUrlParam";
 import toast, { feedback } from "../../components/ui/feedback";
 import { FieldBlock } from "../../components/ui/FormFields";
 import exportExcel from "../../common/exportExcel";
@@ -173,6 +174,12 @@ const OrderList = () => {
         setSearchInput('');
         changeQuery(DEFAULT_FILTERS);
     };
+
+    useUrlParam('search', (search) => {
+        setSearchInput(search);
+        changeQuery({ ...DEFAULT_FILTERS, search });
+    });
+    useUrlParam('order', viewOrder);
 
     useEffect(() => {
         if (searchInput === query.search) return undefined;

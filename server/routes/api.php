@@ -162,6 +162,9 @@ Route::group(['prefix' => 'v1','middleware'=>['auth:sanctum','role:super_admin']
         Route::apiResource('materials', MaterialsController::class);
         Route::apiResource('print-types', PrintTypeController::class);
 
+        // search of the top bar
+        Route::get('search', \App\Http\Controllers\API\Admin\SearchController::class);
+
         // promo codes
         Route::post('promo-codes/generate', [\App\Http\Controllers\API\Admin\PromoCodeController::class, 'generate']);
         Route::get('promo-codes/export', [\App\Http\Controllers\API\Admin\PromoCodeController::class, 'export']);

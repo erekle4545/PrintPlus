@@ -76,13 +76,7 @@ class OrderController extends Controller
 
         // ძებნა
         if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('order_number', 'like', "%{$search}%")
-                    ->orWhere('name', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('promo_code', 'like', "%{$search}%");
-            });
+            $query->search($search);
         }
 
         // პერიოდის ფილტრი: ბრაუზერი თავისი დროის სარტყლით აგზავნის

@@ -3,5 +3,25 @@
     "GE": "ძებნა",
     "US": "Search",
     "RU": "Поиск"
+  },
+  "sections": {
+    "GE": "განყოფილებები",
+    "US": "Sections",
+    "RU": "Разделы"
+  },
+  "showAll": {
+    "GE": "ყველას ნახვა",
+    "US": "Show all",
+    "RU": "Показать все"
+  },
+  "nothingFound": {
+    "GE": "ვერაფერი მოიძებნა",
+    "US": "Nothing found",
+    "RU": "Ничего не найдено"
+  },
+  "searchError": {
+    "GE": "ძებნა ვერ მოხერხდა, სცადეთ თავიდან",
+    "US": "The search failed, please try again",
+    "RU": "Не удалось выполнить поиск, попробуйте ещё раз"
   }
 }

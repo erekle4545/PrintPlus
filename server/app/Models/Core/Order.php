@@ -67,6 +67,17 @@ class Order extends Model
         'payment_details', // NEW
     ];
 
+    public function scopeSearch($query, string $search)
+    {
+        return $query->where(function ($query) use ($search) {
+            $query->where('order_number', 'like', "%{$search}%")
+                ->orWhere('name', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('promo_code', 'like', "%{$search}%");
+        });
+    }
+
     /**
      * მომხმარებლის ურთიერთობა
      */

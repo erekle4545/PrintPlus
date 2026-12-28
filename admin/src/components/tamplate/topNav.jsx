@@ -1,11 +1,11 @@
 import React, { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, Dropdown, Input, Layout, Space } from "antd";
-import { LogOut, PanelLeftClose, PanelLeftOpen, Search, Settings, User, Wrench } from "lucide-react";
+import { Button, Dropdown, Layout, Space } from "antd";
+import { LogOut, PanelLeftClose, PanelLeftOpen, Settings, User, Wrench } from "lucide-react";
 import { Context } from "../../store/context/context";
 import useHttp from "../../store/hooks/http/useHttp";
-import topNavLangData from '../../language/langs/topNavLang.json';
 import LangFlag from "../ui/LangFlag";
+import HeaderSearch from "./headerSearch";
 import { RouteLinks } from "../../store/hooks/useRouteLinks";
 
 const defaultLang = 'GE';
@@ -44,10 +44,6 @@ const TopNav = () => {
         localStorage.setItem('lang', code);
     };
 
-    const translate = (translateName) => topNavLangData[translateName][state.lang.code]
-        || topNavLangData[translateName][localStorage.getItem('lang')]
-        || topNavLangData[translateName][defaultLang];
-
     useEffect(() => {
         const code = localStorage.getItem('lang') || defaultLang;
         dispatch({ type: 'LANG', payload: { activeLang: null, code } });
@@ -83,7 +79,7 @@ const TopNav = () => {
                     aria-label="მენიუ"
                     onClick={() => dispatch({ type: 'MENU_BOX', payload: toggled ? '' : 'toggled' })}
                 />
-                <Input className="header-search" prefix={<Search />} placeholder={translate('search')} />
+                <HeaderSearch />
             </Space>
             <Space size={4}>
                 <Dropdown menu={langMenu} trigger={['click']} placement="bottomRight">

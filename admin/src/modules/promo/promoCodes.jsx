@@ -5,6 +5,7 @@ import { translate } from "../../store/hooks/useMix";
 import { Context } from "../../store/context/context";
 import useHttp from "../../store/hooks/http/useHttp";
 import { deleteAlert, requestErrorAlert } from "../../store/hooks/global/useAlert";
+import useUrlParam from "../../store/hooks/global/useUrlParam";
 import PageCard from "../../components/ui/PageCard";
 import toast from "../../components/ui/feedback";
 import { formatPrice } from "../orders/orderUtils";
@@ -54,6 +55,11 @@ const PromoCodes = () => {
     useEffect(() => {
         loadBatches();
     }, []);
+
+    useUrlParam('search', (search) => {
+        setSearchInput(search);
+        changeQuery({ search, batch: null });
+    });
 
     useEffect(() => {
         const search = searchInput.trim();
