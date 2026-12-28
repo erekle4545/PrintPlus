@@ -201,7 +201,7 @@ Route::prefix('web')->group(function () {
     Route::get('/translations/{lang}', [\App\Http\Controllers\API\Web\DictionaryController::class, 'getTranslations']);
     // Laravel Authentication
     Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [\App\Http\Controllers\API\Web\AuthController::class, 'login']);
     // Social Authentication
     Route::get('/auth/{provider}', [SocialAuthController::class, 'redirectToProvider']);
     Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'handleProviderCallback']);
