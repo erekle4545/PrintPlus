@@ -1,5 +1,6 @@
 import React from 'react';
 import classNames from 'classnames';
+import LocalizedLink from '@/shared/components/LocalizedLink/LocalizedLink';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant?:
@@ -16,6 +17,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     loading?: boolean;             // shows spinner and disables button
     rounded?: boolean;             // shows spinner and disables button
     iconGap?: number;              // gap between icon and text in px (default 8)
+    href?: string;                 // renders a link that looks like the button
 }
 
 const Button: React.FC<ButtonProps> = ({
@@ -30,6 +32,7 @@ const Button: React.FC<ButtonProps> = ({
            iconGap = 8,
            disabled,
            rounded = true,
+           href,
            ...props
    }) => {
     // detect custom variants to map classes correctly
@@ -62,12 +65,10 @@ const Button: React.FC<ButtonProps> = ({
     // If loading is true, we show a spinner and disable the button
     const isDisabled = disabled || loading;
 
-    return (
-        <button
-            className={`${rounded?'rounded-5':null } ${btnClass} `}
-            disabled={isDisabled}
-            {...props}
-        >
+    const fullClass = `${rounded?'rounded-5':null } ${btnClass} `;
+
+    const content = (
+        <>
             {/* Loading spinner (Bootstrap) */}
             {loading && (
                 <span
@@ -101,6 +102,20 @@ const Button: React.FC<ButtonProps> = ({
           {endIcon}
         </span>
             )}
+        </>
+    );
+
+    if (href) {
+        return <LocalizedLink href={href} className={fullClass} style={props.style}>{content}</LocalizedLink>;
+    }
+
+    return (
+        <button
+            className={fullClass}
+            disabled={isDisabled}
+            {...props}
+        >
+            {content}
         </button>
     );
 };

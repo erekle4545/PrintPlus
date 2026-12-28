@@ -44,8 +44,9 @@ export default function BrandsPage({page, products}: BrandPageProps) {
                                         <Image
                                             src={img}
                                             alt={product.info?.name || ''}
-                                            width={200}
+                                            width={400}
                                             height={200}
+                                            sizes="(max-width: 575px) 100vw, (max-width: 767px) 50vw, 300px"
                                             className="img-box"
                                         />
                                         <h4 className="mt-3 title_font fw-bolder">

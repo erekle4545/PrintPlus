@@ -1,21 +1,46 @@
 
 
+/* Georgian, Latin and Cyrillic are in the .main files; the browser loads .ext only for other alphabets */
 @font-face {
   font-family: "FiraGO";
-  src: url("../../shared/assets/fonts/FiraGOUPP-Regular.ttf")
-  format("truetype");
+  src: url("../../shared/assets/fonts/FiraGOUPP-Regular.main.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0-24F, U+2B0-36F, U+400-52F, U+10A0-10FF, U+1C90-1CBF, U+1E00-1EFF, U+2000-23FF, U+2500-27BF, U+2D00-2D2F, U+FB00-FB06, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "FiraGO";
+  src: url("../../shared/assets/fonts/FiraGOUPP-Regular.ext.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+250-2AF, U+370-3FF, U+591-6D5, U+6EE-6FF, U+75C, U+900-97F, U+E01-E5B, U+1D4A, U+1D6C-1D7B, U+1D91, U+1DBF-1DC9, U+1F00-1FFE, U+2981, U+2999, U+2B05-2B07, U+2B58, U+2C64-2C73, U+A789-A78D, U+A7AA-A7B7, U+A8FB, U+AB53, U+F89E, U+FB1D-FBC1, U+FBD4-FBE9, U+FBFD-FBFF, U+FC5B-FC63, U+FD3C-FD3F, U+FDF2, U+FE70-FEFC, U+1F310;
 }
 
 @font-face {
   font-family: "FiraGOUPP-Bold";
-  src: url("../../shared/assets/fonts/FiraGOUPP-Bold.ttf")
-  format("truetype");
+  src: url("../../shared/assets/fonts/FiraGOUPP-Bold.main.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0-24F, U+2B0-36F, U+400-52F, U+10A0-10FF, U+1C90-1CBF, U+1E00-1EFF, U+2000-23FF, U+2500-27BF, U+2D00-2D2F, U+FB00-FB06, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "FiraGOUPP-Bold";
+  src: url("../../shared/assets/fonts/FiraGOUPP-Bold.ext.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+250-2AF, U+370-3FF, U+591-6D5, U+6EE-6FF, U+75C, U+900-97F, U+E01-E5B, U+1D4A, U+1D6C-1D7B, U+1D91, U+1DBF-1DC9, U+1F00-1FFE, U+2981, U+2999, U+2B05-2B07, U+2B58, U+2C64-2C73, U+A789-A78D, U+A7AA-A7B7, U+A8FB, U+AB53, U+F89E, U+FB1D-FBC1, U+FBD4-FBE9, U+FBFD-FBFF, U+FC5B-FC63, U+FD3C-FD3F, U+FDF2, U+FE70-FEFC, U+1F310;
 }
 
 @font-face {
   font-family: "FiraGO-Book";
-  src: url("../../shared/assets/fonts/FiraGO-Book.ttf")
-  format("truetype");
+  src: url("../../shared/assets/fonts/FiraGO-Book.main.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0-24F, U+2B0-36F, U+400-52F, U+10A0-10FF, U+1C90-1CBF, U+1E00-1EFF, U+2000-23FF, U+2500-27BF, U+2D00-2D2F, U+FB00-FB06, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "FiraGO-Book";
+  src: url("../../shared/assets/fonts/FiraGO-Book.ext.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+250-2AF, U+370-3FF, U+591-6D5, U+6EE-6FF, U+75C, U+900-97F, U+E01-E5B, U+1D4A, U+1D6C-1D7B, U+1D91, U+1DBF-1DC9, U+1F00-1FFE, U+2981, U+2999, U+2B05-2B07, U+2B58, U+2C64-2C73, U+A789-A78D, U+A7AA-A7B7, U+A8FB, U+AB53, U+F89E, U+FB1D-FBC1, U+FBD4-FBE9, U+FBFD-FBFF, U+FC5B-FC63, U+FD3C-FD3F, U+FDF2, U+FE70-FEFC, U+1F310;
 }
 
 .title_font_bold {

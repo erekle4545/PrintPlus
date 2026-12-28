@@ -3,21 +3,9 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { useHttp } from '@/shared/hooks/useHttp';
 import { useRouter, usePathname } from 'next/navigation';
+import { Language, SiteData, Translations } from '@/types/siteData';
 
 // Types
-interface Language {
-    id: number;
-    label: string;
-    code: string;
-    location: string;
-    default: number;
-    status: number;
-}
-
-interface Translations {
-    [key: string]: string;
-}
-
 interface LanguageContextType {
     currentLanguage: Language | null;
     languages: Language[];
@@ -25,11 +13,14 @@ interface LanguageContextType {
     loading: boolean;
     changeLanguage: (language: Language) => void;
     t: (key: string, fallback?: string) => string;
+    /** Loaded on the server; null when it is not there or is for another language */
+    siteData: SiteData | null;
 }
 
 interface LanguageProviderProps {
     children: ReactNode;
     initialLang?: string;
+    initialData?: SiteData | null;
 }
 
 interface LanguagesResponse {
@@ -49,15 +40,21 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export const LanguageProvider: React.FC<LanguageProviderProps> = ({
       children,
-      initialLang
+      initialLang,
+      initialData = null
   }) => {
-    const [currentLanguage, setCurrentLanguage] = useState<Language | null>(null);
-    const [languages, setLanguages] = useState<Language[]>([]);
-    const [translations, setTranslations] = useState<Translations>({});
-    const [loading, setLoading] = useState<boolean>(true);
+    const [currentLanguage, setCurrentLanguage] = useState<Language | null>(initialData?.language ?? null);
+    const [languages, setLanguages] = useState<Language[]>(initialData?.languages ?? []);
+    const [loadedTranslations, setTranslations] = useState<Translations>({});
+    const [loading, setLoading] = useState<boolean>(!initialData);
     const { sendRequest } = useHttp();
     const router = useRouter();
     const pathname = usePathname();
+
+    // Server data is used only for the language it was loaded in
+    const siteData = initialData && initialData.language.id === currentLanguage?.id ? initialData : null;
+    const translations = siteData?.translations ?? loadedTranslations;
+    const hasServerTranslations = !!siteData?.translations;
 
     // Load translations function with useCallback
     const loadTranslations = useCallback(async (langCode: string): Promise<void> => {
@@ -134,18 +131,27 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({
 
     // Load languages on mount
     useEffect(() => {
+        if (initialData) {
+            setLanguages(initialData.languages);
+            setCurrentLanguage(initialData.language);
+            setLoading(false);
+            return;
+        }
         loadLanguages();
-    }, [loadLanguages]); // დაემატა loadLanguages dependency
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [loadLanguages, initialData?.language.id]); // დაემატა loadLanguages dependency
 
     // Load translations when language changes
     useEffect(() => {
         if (currentLanguage) {
-            loadTranslations(currentLanguage.code);
+            if (!hasServerTranslations) {
+                loadTranslations(currentLanguage.code);
+            }
             if (typeof window !== 'undefined') {
                 localStorage.setItem('selectedLanguage', JSON.stringify(currentLanguage));
             }
         }
-    }, [currentLanguage, loadTranslations]); // დაემატა loadTranslations dependency
+    }, [currentLanguage, loadTranslations, hasServerTranslations]); // დაემატა loadTranslations dependency
 
     const changeLanguage = (language: Language): void => {
         setCurrentLanguage(language);
@@ -170,7 +176,8 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({
         translations,
         loading,
         changeLanguage,
-        t
+        t,
+        siteData
     };
 
     return (

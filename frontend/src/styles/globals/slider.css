@@ -23,6 +23,14 @@
     /*height: 60vh;*/
 }
 
+/* Between phone and desktop the banner keeps its desktop proportions */
+@media (min-width: 769px) and (max-width: 1399.98px) {
+    .slider-img-size {
+        height: auto;
+        aspect-ratio: 1296 / 500;
+    }
+}
+
 
 
 @media (max-width: 768px) {

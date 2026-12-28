@@ -16,14 +16,14 @@ export function useProducts(categoryId: number | undefined, shouldFetch: boolean
     const {currentLanguage} = useLanguage();
 
     useEffect(() => {
-        if (!shouldFetch || !categoryId) {
+        if (!shouldFetch || !categoryId || !currentLanguage?.id) {
             return;
         }
 
         setLoading(true);
         setError(null);
 
-        getProductsByCategory(categoryId,currentLanguage?.id)
+        getProductsByCategory(categoryId, currentLanguage.id)
             .then(data => {
                 setProducts(data);
                 setLoading(false);
@@ -33,7 +33,7 @@ export function useProducts(categoryId: number | undefined, shouldFetch: boolean
                 setError(err.message || 'Failed to fetch products');
                 setLoading(false);
             });
-    }, [categoryId, shouldFetch]);
+    }, [categoryId, shouldFetch, currentLanguage?.id]);
 
     return { products, loading, error };
 }
@@ -51,14 +51,14 @@ export function useProduct(slug: string | undefined, shouldFetch: boolean = true
     const {currentLanguage} = useLanguage();
 
     useEffect(() => {
-        if (!shouldFetch || !slug) {
+        if (!shouldFetch || !slug || !currentLanguage?.id) {
             return;
         }
 
         setLoading(true);
         setError(null);
 
-        getProductBySlug(slug, currentLanguage?.id)
+        getProductBySlug(slug, currentLanguage.id)
             .then(data => {
                 setProduct(data);
                 setLoading(false);

@@ -60,7 +60,6 @@ export async function getProductBySlug(slug: string, languageId?: number): Promi
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
-                cache: 'no-store', // Fresh data every time, or use next: { revalidate: 60 }
             },
         });
 

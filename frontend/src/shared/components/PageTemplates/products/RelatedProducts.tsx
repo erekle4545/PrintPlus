@@ -8,10 +8,9 @@ import ArrowRightLine from '@/shared/assets/icons/menu/arrow-right-line.svg';
 import {useProducts} from "@/shared/hooks/useProducts";
 import {getFirstImage} from "@/shared/utils/imageHelper";
 import {useLanguage} from "@/context/LanguageContext";
-import Link from "next/link";
+import Image from "next/image";
 import {generateSlug} from "@/shared/utils/mix";
 import LocalizedLink from "@/shared/components/LocalizedLink/LocalizedLink";
-import {useRouter} from "next/navigation";
 
 interface RelatedProductsProps {
     categoryId: number;
@@ -20,7 +19,6 @@ interface RelatedProductsProps {
 export default function RelatedProducts({ categoryId }: RelatedProductsProps) {
     const {products} = useProducts(categoryId);
     const {t} = useLanguage();
-    const route = useRouter();
     if (products.length === 0) return null;
 
     const readMoreSlug = generateSlug('/'+products[0]?.category?.info?.slug,products[0]?.category?.id,'c');
@@ -54,11 +52,14 @@ export default function RelatedProducts({ categoryId }: RelatedProductsProps) {
                         <SwiperSlide key={p.id}>
                             <LocalizedLink href={productUrl} className="text-decoration-none">
                                 <div className="card h-100 border-0" style={{ cursor: 'pointer' }}>
-                                    <img
+                                    <Image
+                                        width={300}
+                                        height={300}
+                                        sizes="(max-width: 575px) 50vw, 260px"
                                         src={getFirstImage(p?.info?.covers, 1, 'processed')}
                                         className="card-img-top"
                                         alt={p?.info?.name}
-                                        style={{ aspectRatio: '1/1', objectFit: 'cover' }}
+                                        style={{ height: 'auto', aspectRatio: '1/1', objectFit: 'cover' }}
                                     />
                                     <div className="card-body p-3">
                                         <div className="fw-semibold small text-dark">{p?.info?.name}</div>
@@ -76,7 +77,7 @@ export default function RelatedProducts({ categoryId }: RelatedProductsProps) {
                     variant={'my-btn-light-outline'}
                     endIcon={<ArrowRightLine />}
                     style={{width:'200px'}}
-                    onClick={()=>route.push(readMoreSlug)}
+                    href={readMoreSlug}
                 >
                     {t('readMore')}
                 </Button>

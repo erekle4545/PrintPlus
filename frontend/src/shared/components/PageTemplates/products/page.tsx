@@ -1,6 +1,4 @@
-'use client';
-
-import Link from "next/link";
+import LocalizedLink from "@/shared/components/LocalizedLink/LocalizedLink";
 import Image from "next/image";
 import Cover from "@/shared/components/theme/header/cover/cover";
 import { HeaderTitle } from "@/shared/components/theme/page/components/headerTitle";
@@ -43,7 +41,7 @@ export default function ProductPage({page, products}: ProductPageProps) {
 
                        return (
                             <li key={index} className="col d-flex" data-aos="zoom-in">
-                                <Link href={url} className="text-decoration-none d-flex w-100"
+                                <LocalizedLink href={url} className="text-decoration-none d-flex w-100"
                                       aria-label={product.info?.name}>
                                     <div className="borders-card p-3 w-100 text-center d-flex flex-column">
                                         {/* square thumbnail */}
@@ -61,7 +59,7 @@ export default function ProductPage({page, products}: ProductPageProps) {
                                             {product.info?.name}
                                         </h3>
                                     </div>
-                                </Link>
+                                </LocalizedLink>
                             </li>
                         )
                     })}

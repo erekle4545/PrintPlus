@@ -6,7 +6,6 @@ import Button from "@/shared/components/ui/button/Button";
 import {useLanguage} from "@/context/LanguageContext";
 import {TextPages} from "@/types/page/page";
 import {getFirstImage} from "@/shared/utils/imageHelper";
-import {useRouter} from "next/navigation";
 import {generateSlug} from "@/shared/utils/mix";
 
 interface AboutProps {
@@ -16,8 +15,6 @@ interface AboutProps {
 const About: React.FC<AboutProps> = ({ AboutProps }) => {
 
     const { t } = useLanguage();
-
-    const route = useRouter();
 
     if (!AboutProps) {
         return null;
@@ -53,7 +50,7 @@ const About: React.FC<AboutProps> = ({ AboutProps }) => {
                         {AboutProps.info?.description}
                     </p>
 
-                    <Button  onClick={()=>route.push(url)}  className={'btn border-1 title_font fw-bolder'} variant='my-btn-light-outline'>
+                    <Button href={url} className={'btn border-1 title_font fw-bolder'} variant='my-btn-light-outline'>
                         {t('readMore','readMore')} →
                     </Button>
                 </div>

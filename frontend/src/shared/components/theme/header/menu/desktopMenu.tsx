@@ -5,7 +5,7 @@ import { MenuItem } from '@/types/menu/menu';
  import { useState } from 'react';
 import MenuArrow from '@/shared/assets/icons/menu/menuArrow.svg';
 import LocalizedLink from '@/shared/components/LocalizedLink/LocalizedLink';
-import {generateSlug} from "@/shared/utils/mix";
+import {getMenuItemSlug} from "@/shared/utils/mix";
 
 interface DesktopMenuProps {
     items: MenuItem[];
@@ -19,11 +19,7 @@ export default function DesktopMenu({ items }: DesktopMenuProps) {
         if (!item.active) return null;
 
         const hasChildren = item.children && item.children.length > 0;
-        const identifyId = item.category_id?item.category_id:item.page_id;
-
-        const url = generateSlug(item.info?.slug,identifyId,item.category_id? 'c':'p')
-
-        const menuLink = item.info?.link || url || '#';
+        const menuLink = item.info?.link || getMenuItemSlug(item);
 
         if (depth === 0) {
             // Top level menu items

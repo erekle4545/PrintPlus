@@ -23,6 +23,9 @@ const Slider = () => {
                             src={getFirstImage(slider?.info?.covers, 1, 'original')}
                             alt="slider"
                             fill
+                            priority={index === 0}
+                            sizes="(max-width: 1320px) 100vw, 1296px"
+                            style={{ objectFit: 'cover' }}
                         />
                     </div>
                 </SwiperSlide>

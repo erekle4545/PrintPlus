@@ -1,41 +1,23 @@
-
 'use client';
 
-// import { useLanguage } from '@/context/LanguageContext';
-// import { useProduct } from "@/shared/hooks/useProducts";
+import { useProduct } from "@/shared/hooks/useProducts";
 import TemplateDetailsPageRenderer from "@/shared/components/PageTemplates/TemplateDetailsPageRenderer";
-import {Product} from "@/types/product/productTypes";
+import PageSpinner from '@/shared/components/ui/loader/PageSpinner';
+import NotFound from "@/app/[lang]/not-found";
 
 interface DynamicProductClientProps {
-    product: Product;
+    slug: string;
 }
 
-export default function DynamicProductClient({ product }: DynamicProductClientProps) {
-    // const { product, loading, error } = useProduct(slug);
-    // const { t } = useLanguage();
+/**
+ * Loads the product in the browser. Used only when the server could not reach the API.
+ */
+export default function DynamicProductClient({ slug }: DynamicProductClientProps) {
+    const { product, error } = useProduct(slug);
 
-    // if (loading) {
-    //     return (
-    //         <div className="container py-5">
-    //             <div className="text-center">
-    //                 <div className="spinner-border" role="status">
-    //                     <span className="visually-hidden">იტვირთება...</span>
-    //                 </div>
-    //             </div>
-    //         </div>
-    //     );
-    // }
-    //
-    // if (error || !product) {
-    //     return (
-    //         <div className="container py-5">
-    //             <div className="alert alert-danger" role="alert">
-    //                 <h4 className="alert-heading">{t('page_not_found', 'გვერდი ვერ მოიძებნა')}</h4>
-    //                 <p>{error || t('page_not_exist', 'მოთხოვნილი გვერდი არ არსებობს')}</p>
-    //             </div>
-    //         </div>
-    //     );
-    // }
+    if (error) return <NotFound/>;
+
+    if (!product) return <PageSpinner />;
 
     return <TemplateDetailsPageRenderer product={product} />;
 }

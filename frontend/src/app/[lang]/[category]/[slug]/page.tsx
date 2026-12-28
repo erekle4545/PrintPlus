@@ -1,8 +1,10 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getProductBySlug } from '@/shared/api/products';
-import { Product } from '@/types/product/productTypes';
+import DynamicProductClient from './DynamicProductClient';
 import TemplateDetailsPageRenderer from "@/shared/components/PageTemplates/TemplateDetailsPageRenderer";
-import {LanguageArr} from "@/shared/utils/mix";
+import { getLanguageId, getProduct, getSiteData, SEO_TTL } from '@/shared/api/server';
+import { RESERVED_ROUTES } from '@/shared/config/routes';
+import { buildMetadata, getProductPath, getSeoLanguages, LanguagePaths } from '@/shared/utils/seo';
 
 interface DynamicPageProps {
     params: Promise<{
@@ -11,72 +13,60 @@ interface DynamicPageProps {
     }>;
 }
 
-// Routes that have their own folders (not handled by dynamic pages)
-const RESERVED_ROUTES = [
-    'products',
-    'cart',
-    'login',
-    'register',
-    'profile',
-    'checkout',
-];
-
 // Server Component
 export default async function DynamicPageSlug({ params }: DynamicPageProps) {
-    const { slug, lang } = await params;
+    const { lang, slug: rawSlug } = await params;
+    const slug = decodeURIComponent(rawSlug);
 
     // If it's a reserved route, let Next.js handle it with its own folder
     if (RESERVED_ROUTES.includes(slug)) {
         notFound();
     }
 
-
-    // Get language ID based on lang code
-    const languageId = LanguageArr(lang.toString());
-
-    try {
-        // Fetch product on server
-        const product: Product = await getProductBySlug(slug, languageId);
-
-        if (!product) {
-            notFound();
-        }
-
-        // Pass product to Template Renderer which will choose the right template
-        return <TemplateDetailsPageRenderer product={product} />;
-
-    } catch (error) {
+    // undefined: the API did not answer the server, let the browser load the product itself
+    const product = await getProduct(slug, await getLanguageId(lang)).catch((error) => {
         console.error('Error fetching product:', error);
-        notFound();
-    }
+        return undefined;
+    });
+
+    if (product === undefined) return <DynamicProductClient slug={slug} />;
+
+    if (!product?.info) notFound();
+
+    // Pass product to Template Renderer which will choose the right template
+    return <TemplateDetailsPageRenderer product={product} />;
 }
 
-// Optional: Generate metadata for SEO
-export async function generateMetadata({ params }: DynamicPageProps) {
-    const { slug, lang } = await params;
-    const languageId = LanguageArr(lang.toString());
+export async function generateMetadata({ params }: DynamicPageProps): Promise<Metadata> {
+    const { lang, slug: rawSlug } = await params;
+    const slug = decodeURIComponent(rawSlug);
 
     try {
-        const product: Product = await getProductBySlug(slug, languageId);
+        const product = await getProduct(slug, await getLanguageId(lang));
+        const path = getProductPath(product);
+        if (!product || !path) return {};
 
-         if (!product) {
-            return {
-                title: 'Product Not Found',
-            };
-        }
+        const languagePaths: LanguagePaths = { [lang]: `/${lang}${path}` };
+        await Promise.all(getSeoLanguages(await getSiteData(lang)).map(async ({ id, code }) => {
+            if (code === lang) return;
+            const translated = await getProduct(slug, id, SEO_TTL).catch(() => null);
+            const translatedPath = getProductPath(translated);
+            // Without a translation the API answers in another language
+            if (translatedPath && Number(translated?.info.language_id) === id) {
+                languagePaths[code] = `/${code}${translatedPath}`;
+            }
+        }));
 
-        return {
+        return buildMetadata({
+            lang,
+            path: `/${lang}${path}`,
             title: product.info.name,
-            description: product.info.description || product.info.name,
-            openGraph: {
-                title: product.info.name,
-                description: product.info.description || product.info.name,
-                images: product.info.covers?.map(c => c.output_path || c.path) || [],
-            },
-        };
+            description: product.info.description,
+            images: product.info.covers,
+            languagePaths,
+        });
     } catch (error) {
-        return {
-            title: 'Product Not Found',
-        };
+        console.error('Error loading product metadata:', error);
+        return {};
     }
 }

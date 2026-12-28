@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { MenuItem } from '@/types/menu/menu';
 import LocalizedLink from '@/shared/components/LocalizedLink/LocalizedLink';
 import MenuArrow from '@/shared/assets/icons/menu/menuArrow.svg';
-import { generateSlug } from "@/shared/utils/mix";
+import { getMenuItemSlug } from "@/shared/utils/mix";
 import { useLanguage, Language } from "@/context/LanguageContext";
 import PhoneFill from "@/shared/assets/icons/menu/phone-fill.svg";
 import {useContact} from "@/shared/hooks/global/useContact";
@@ -47,8 +47,7 @@ export default function MobileMenu({ items, onClose }: MobileMenuProps) {
 
         const hasChildren = item.children && item.children.length > 0;
         const isExpanded = expandedItems.has(item.id);
-        const identifyId = item.category_id ? item.category_id : item.page_id;
-        const menuLink = generateSlug(item.info?.slug, identifyId, item.category_id ? 'c' : 'p');
+        const menuLink = getMenuItemSlug(item);
 
         if (hasChildren) {
             return (
@@ -108,8 +107,7 @@ export default function MobileMenu({ items, onClose }: MobileMenuProps) {
     const renderSubMenuItem = (item: MenuItem) => {
         if (!item.active) return null;
 
-        const identifyId = item.category_id ? item.category_id : item.page_id;
-        const menuLink = generateSlug(item.info?.slug, identifyId, item.category_id ? 'c' : 'p');
+        const menuLink = getMenuItemSlug(item);
 
         return (
             <LocalizedLink

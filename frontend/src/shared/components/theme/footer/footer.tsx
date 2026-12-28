@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
 import Button from "@/shared/components/ui/button/Button";
@@ -9,7 +8,8 @@ import {useLanguage} from "@/context/LanguageContext";
 import {getAllImages} from "@/shared/utils/imageHelper";
 import {useMenu} from "@/shared/hooks/useMenu";
 import LocalizedLink from "@/shared/components/LocalizedLink/LocalizedLink";
-import {generateSlug} from "@/shared/utils/mix";
+import {getMenuItemSlug} from "@/shared/utils/mix";
+import {MenuItem} from "@/types/menu/menu";
 
 const Footer = () => {
     const { data, loading } = useContact();
@@ -33,6 +33,40 @@ const Footer = () => {
         title: '...'
     };
 
+    const renderMenuList = (items: MenuItem[]) => (
+        <ul className="list-unstyled mb-0">
+            {items.length > 0 ? (
+                items.map((menuItem) => (
+                    <li key={menuItem.id}>
+                        <LocalizedLink
+                            href={menuItem.info?.link || getMenuItemSlug(menuItem)}
+                            className="text-white d-block mb-1"
+                        >
+                            {menuItem.info?.title}
+                        </LocalizedLink>
+
+                        {menuItem.children && menuItem.children.length > 0 && (
+                            <ul className="list-unstyled ms-3 mt-1">
+                                {menuItem.children.map((child) => (
+                                    <li key={child.id}>
+                                        <LocalizedLink
+                                            href={child.info?.link || getMenuItemSlug(child)}
+                                            className="text-white-50 d-block mb-1"
+                                        >
+                                            {child.info?.title}
+                                        </LocalizedLink>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </li>
+                ))
+            ) : (
+                <li className="text-white-50"></li>
+            )}
+        </ul>
+    );
+
     const footerData = [
         {
             id: 'contact',
@@ -48,116 +82,12 @@ const Footer = () => {
         {
             id: 'navigation',
             title: t('site.navigation','საიტის ნავიგაცია'),
-            content: (
-                <ul className="list-unstyled mb-0">
-                    {bottomMenu && bottomMenu.length > 0 ? (
-                        bottomMenu.map((menuItem) => {
-                            const identifyId = menuItem.category_id ? menuItem.category_id : menuItem.page_id;
-                            const url = generateSlug(
-                                menuItem.info?.slug,
-                                identifyId,
-                                menuItem.category_id ? 'c' : 'p'
-                            );
-                            const menuLink = menuItem.info?.link || url || '#';
-
-                            return (
-                                <li key={menuItem.id}>
-                                    <LocalizedLink
-                                        href={menuLink}
-                                        className="text-white d-block mb-1"
-                                    >
-                                        {menuItem.info?.title}
-                                    </LocalizedLink>
-
-                                    {menuItem.children && menuItem.children.length > 0 && (
-                                        <ul className="list-unstyled ms-3 mt-1">
-                                            {menuItem.children.map((child) => {
-                                                const childIdentifyId = child.category_id ? child.category_id : child.page_id;
-                                                const childUrl = generateSlug(
-                                                    child.info?.slug,
-                                                    childIdentifyId,
-                                                    child.category_id ? 'c' : 'p'
-                                                );
-                                                const childMenuLink = child.info?.link || childUrl || '#';
-
-                                                return (
-                                                    <li key={child.id}>
-                                                        <LocalizedLink
-                                                            href={childMenuLink}
-                                                            className="text-white-50 d-block mb-1"
-                                                        >
-                                                            {child.info?.title}
-                                                        </LocalizedLink>
-                                                    </li>
-                                                );
-                                            })}
-                                        </ul>
-                                    )}
-                                </li>
-                            );
-                        })
-                    ) : (
-                        <li className="text-white-50"> </li>
-                    )}
-                </ul>
-            )
+            content: renderMenuList(bottomMenu)
         },
         {
             id: 'links',
             title: t('site.urls','სასარგებლო ბმულები'),
-            content: (
-                <ul className="list-unstyled mb-0">
-                    {bottomMenuRules && bottomMenuRules.length > 0 ? (
-                        bottomMenuRules.map((menuItem) => {
-                            const identifyId = menuItem.category_id ? menuItem.category_id : menuItem.page_id;
-                            const url = generateSlug(
-                                menuItem.info?.slug,
-                                identifyId,
-                                menuItem.category_id ? 'c' : 'p'
-                            );
-                            const menuLink = menuItem.info?.link || url || '#';
-
-                            return (
-                                <li key={menuItem.id}>
-                                    <LocalizedLink
-                                        href={menuLink}
-                                        className="text-white d-block mb-1"
-                                    >
-                                        {menuItem.info?.title}
-                                    </LocalizedLink>
-
-                                    {menuItem.children && menuItem.children.length > 0 && (
-                                        <ul className="list-unstyled ms-3 mt-1">
-                                            {menuItem.children.map((child) => {
-                                                const childIdentifyId = child.category_id ? child.category_id : child.page_id;
-                                                const childUrl = generateSlug(
-                                                    child.info?.slug,
-                                                    childIdentifyId,
-                                                    child.category_id ? 'c' : 'p'
-                                                );
-                                                const childMenuLink = child.info?.link || childUrl || '#';
-
-                                                return (
-                                                    <li key={child.id}>
-                                                        <LocalizedLink
-                                                            href={childMenuLink}
-                                                            className="text-white-50 d-block mb-1"
-                                                        >
-                                                            {child.info?.title}
-                                                        </LocalizedLink>
-                                                    </li>
-                                                );
-                                            })}
-                                        </ul>
-                                    )}
-                                </li>
-                            );
-                        })
-                    ) : (
-                        <li className="text-white-50"></li>
-                    )}
-                </ul>
-            )
+            content: renderMenuList(bottomMenuRules)
         },
         {
             id: 'social',
@@ -197,9 +127,9 @@ const Footer = () => {
                 {/* ---------- Desktop & Tablet Layout ---------- */}
                 <div className="row d-none d-md-flex justify-content-between text-white flex-wrap">
                     <div className="col-md-3 col-xl-2 hidden-footer-tab footer-hover mb-4">
-                        <Link href="/" className="text-white text-decoration-none h4 d-block mb-3">
+                        <LocalizedLink href="/" className="text-white text-decoration-none h4 d-block mb-3">
                             <Image src="/assets/img/global/logo.svg" alt="ლოგო" width={177} height={40} />
-                        </Link>
+                        </LocalizedLink>
                     </div>
 
                     <div className="col-md-3 col-xl-3 footer-hover mb-4" key="contact">
@@ -256,9 +186,9 @@ const Footer = () => {
                 {/* ---------- Subscription Section ---------- */}
                 <div className="row mt-4 justify-content-between align-items-center">
                     <div className="col-md-3 col-xl-2 show-footer-tab footer-hover mb-4">
-                        <Link href="/" className="text-white text-decoration-none h4 d-block mb-3">
+                        <LocalizedLink href="/" className="text-white text-decoration-none h4 d-block mb-3">
                             <Image src="/assets/img/global/logo.svg" alt="ლოგო" width={177} height={40} />
-                        </Link>
+                        </LocalizedLink>
                     </div>
                     <div className="d-none d-sm-block col-md-6 col-xl-6 mb-4">
                         <h6 className="mb-3 ms-4 fw-bolder title_font text-white">საიტის გამოწერა</h6>

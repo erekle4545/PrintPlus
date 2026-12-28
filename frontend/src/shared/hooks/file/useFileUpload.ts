@@ -1,6 +1,7 @@
 // hooks/useFileUpload.ts
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { axiosInstance } from '@/shared/hooks/useHttp';
+import { useLanguage } from '@/context/LanguageContext';
 import { toast } from 'react-toastify';
 
 export interface UploadedFile {
@@ -14,6 +15,8 @@ export interface UploadedFile {
 export const useFileUpload = () => {
     const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
     const [isDeleting, setIsDeleting] = useState<boolean>(false);
+    const hasProcessedFiles = useRef(false);
+    const { t } = useLanguage();
 
     // fileable add (FileUploader onComplete)
     const addFiles = useCallback((files: UploadedFile[]) => {
@@ -64,6 +67,43 @@ export const useFileUpload = () => {
         };
     }, [uploadedFiles]);
 
+    // FileUploader onComplete
+    const handleFileUploadComplete = (items: any[]) => {
+        if (hasProcessedFiles.current) {
+            return;
+        }
+
+        const files = items
+            .filter(item => item.status === 'done' && item.uploadedFileId)
+            .map(item => ({
+                file_id: item.uploadedFileId,
+                url: item.response?.url || item.response?.data?.url || '',
+                name: item.name || 'file',
+                quantity: item.quantity || 1,
+                cover_type: 'image'
+            }));
+
+        if (files.length > 0) {
+            hasProcessedFiles.current = true;
+            addFiles(files);
+            toast.success(t('files_uploaded_count' ));
+        }
+    };
+
+    // FileUploader onError
+    const handleFileUploadError = (items: any[]) => {
+        console.error("❌ Upload error:", items);
+        toast.error(t('file_upload_error'));
+    };
+
+    const handleRemoveFile = async (fileId: number, index: number) => {
+        const success = await deleteFile(fileId, index);
+
+        if (success && uploadedFiles.length === 1) {
+            hasProcessedFiles.current = false;
+        }
+    };
+
     return {
         uploadedFiles,
         addFiles,
@@ -71,5 +111,8 @@ export const useFileUpload = () => {
         clearFiles,
         getCoverData,
         isDeleting,
+        handleFileUploadComplete,
+        handleFileUploadError,
+        handleRemoveFile,
     };
 };

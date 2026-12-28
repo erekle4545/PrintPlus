@@ -1,12 +1,10 @@
-'use client';
-
 import {PAGE_TEMPLATES, PageTemplate, PageInfo, PageCover, PagePost, PageCategory} from '@/types/page/page';
-import {useProducts} from '@/shared/hooks/useProducts';
+import {Product} from '@/types/product/productTypes';
 import ProductsPage from "@/shared/components/PageTemplates/products/page";
 import TextPage from "@/shared/components/PageTemplates/text/[slug]/page";
 import CalculatePage from "@/shared/components/PageTemplates/calculate/[slug]/page";
 import BrandPage from "@/shared/components/PageTemplates/brands/page";
-import NotFound from "@/app/[lang]/not-found";
+import { notFound } from 'next/navigation';
 import PicturesPageDetails from "@/shared/components/PageTemplates/pictures/[slug]/page";
 import Cover from "@/shared/components/theme/header/cover/cover";
 
@@ -26,18 +24,12 @@ interface TemplateRendererProps {
             id: number;
             template_id: number;
         }
-    }
+    };
+    products: Product[];
 }
 
-export default function TemplateRenderer({ page }: TemplateRendererProps) {
+export default function TemplateRenderer({ page, products }: TemplateRendererProps) {
     const templateId = Number(page.template_id || page.page?.template_id);
-    const categoryId = page.id;
-
-    // პროდუქტების ჩატვირთვა მხოლოდ SERVICES template-სთვის
-    const { products, loading, error } = useProducts(
-        categoryId
-        // ,templateId === PAGE_TEMPLATES.SERVICES.id
-    );
 
     switch (templateId) {
 
@@ -76,6 +68,6 @@ export default function TemplateRenderer({ page }: TemplateRendererProps) {
             return <PicturesPageDetails product={products?.[0]} />;
 
         default:
-            return <NotFound />;
+            return notFound();
     }
 }

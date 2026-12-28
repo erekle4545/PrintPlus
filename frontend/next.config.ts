@@ -20,6 +20,17 @@ const nextConfig: NextConfig = {
         return config;
     },
 
+    // Personal pages stay out of search results
+    async headers() {
+        const personal = ["auth", "cart", "checkout", "login", "register", "profile", "order", "order-success"];
+        return [
+            {
+                source: `/:lang/(${personal.join("|")})/:path*`,
+                headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+            },
+        ];
+    },
+
     images: {
         remotePatterns: [
             {

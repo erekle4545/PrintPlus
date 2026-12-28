@@ -8,7 +8,7 @@ import 'swiper/css';
 import {useLanguage} from "@/context/LanguageContext";
 import {Product} from "@/types/product/productTypes";
 import {getFirstImage} from "@/shared/utils/imageHelper";
-import Link from "next/link";
+import LocalizedLink from "@/shared/components/LocalizedLink/LocalizedLink";
 import {generateSlug} from "@/shared/utils/mix";
 import {PageCategory} from "@/types/page/page";
 
@@ -65,10 +65,10 @@ const OurProductsCarousel: React.FC<OurProductsCarouselProps> = ({locale, catego
                         return  (
                             <SwiperSlide key={item.id}>
                                 <div className="text-center hover-zoom">
-                                    <Link href={url}>
+                                    <LocalizedLink href={url}>
                                         <div
                                             className="rounded-circle overflow-hidden mx-auto"
-                                            style={{width: 200, height: 200}}
+                                            style={{width: '100%', maxWidth: 200, aspectRatio: '1 / 1'}}
                                         >
 
                                             <Image
@@ -76,12 +76,12 @@ const OurProductsCarousel: React.FC<OurProductsCarouselProps> = ({locale, catego
                                                 alt={item.info?.title || 'category'}
                                                 width={200}
                                                 height={200}
-                                                style={{objectFit: 'contain'}}
+                                                style={{width: '100%', height: '100%', objectFit: 'contain'}}
                                             />
 
                                         </div>
                                         <div className="mt-2 fw-bolder">{item.info?.title}</div>
-                                    </Link>
+                                    </LocalizedLink>
                                 </div>
                             </SwiperSlide>
                         );

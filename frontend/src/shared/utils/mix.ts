@@ -1,4 +1,4 @@
-import {PageCover} from "@/types/page/page";
+import {MenuItem} from "@/types/menu/menu";
 
 export const  AUTH_SUCCESS_ROUTES = {
     default: '/',
@@ -16,6 +16,17 @@ export const  AUTH_SUCCESS_ROUTES = {
 export function generateSlug(slug: string, id: number | null, type: string): string {
 
     return slug+`-${type||'p'}`+id;
+}
+
+
+/**
+ * link of a menu item: to its category or to its page
+ * @param item
+ */
+export function getMenuItemSlug(item: MenuItem): string {
+    return item.category_id
+        ? generateSlug(item.info?.slug, item.category_id, 'c')
+        : generateSlug(item.info?.slug, item.page_id, 'p');
 }
 
 
@@ -40,7 +51,3 @@ export function LanguageArr(lang: string): number {
 
     return 1; // default ka
 }
-
-
-
-

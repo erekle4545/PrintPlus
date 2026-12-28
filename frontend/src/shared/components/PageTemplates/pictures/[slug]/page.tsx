@@ -2,7 +2,7 @@
 
 import Cover from "@/shared/components/theme/header/cover/cover";
 import Image from "next/image";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 // import { Form } from "react-bootstrap";
 import TealCheckbox from "@/shared/components/ui/tealCheckbox/tealCheckbox";
 import { HeaderTitle } from "@/shared/components/theme/page/components/headerTitle";
@@ -12,6 +12,7 @@ import FileUploader from "@/shared/components/ui/uploader/FileUploader";
 import OrderSidebar from "@/shared/components/ui/orderSidebar/OrderSidebar";
 import { Product } from "@/types/product/productTypes";
 import { getImageUrl } from "@/shared/utils/imageHelper";
+import { generateSlug } from "@/shared/utils/mix";
 import { useCart } from "@/shared/hooks/useCart";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
@@ -29,10 +30,11 @@ export default function PicturesPageDetails({ product }: PicturesPageDetailsProp
 
     const {
         uploadedFiles,
-        addFiles,
-        deleteFile,
         getCoverData,
-        isDeleting
+        isDeleting,
+        handleFileUploadComplete,
+        handleFileUploadError,
+        handleRemoveFile
     } = useFileUpload();
 
     // Product-დან მონაცემების ამოღება - product_attributes-დან თუ არსებობს
@@ -48,8 +50,6 @@ export default function PicturesPageDetails({ product }: PicturesPageDetailsProp
     const [quantity, setQuantity] = useState<number>(1);
     const [comment, setComment] = useState<string>("");
     const [isAddingToCart, setIsAddingToCart] = useState<boolean>(false);
-
-    const hasProcessedFiles = useRef(false);
 
     useEffect(() => {
         if (materials && materials.length > 0 && selectedMaterial === null) {
@@ -138,30 +138,6 @@ export default function PicturesPageDetails({ product }: PicturesPageDetailsProp
         return extrasArr;
     };
 
-    const handleFileUploadComplete = (items: any[]) => {
-        if (hasProcessedFiles.current) {
-            return;
-        }
-
-        // console.log("✅ Upload complete:", items);
-
-        const files = items
-            .filter(item => item.status === 'done' && item.uploadedFileId)
-            .map(item => ({
-                file_id: item.uploadedFileId,
-                url: item.response?.url || item.response?.data?.url || '',
-                name: item.name || 'file',
-                quantity: item.quantity || 1,
-                cover_type: 'image'
-            }));
-
-        if (files.length > 0) {
-            hasProcessedFiles.current = true;
-            addFiles(files);
-            toast.success(t('files_uploaded_count' ));
-        }
-    };
-
     const handleAddToCart = async () => {
         if (!selectedMaterial && materials && materials.length > 0) {
             toast.warning(t('please_select_material'));
@@ -243,19 +219,6 @@ export default function PicturesPageDetails({ product }: PicturesPageDetailsProp
         );
     };
 
-    const handleFileUploadError = (items: any[]) => {
-        console.error("❌ Upload error:", items);
-        toast.error(t('file_upload_error'));
-    };
-
-    const handleRemoveFile = async (fileId: number, index: number) => {
-        const success = await deleteFile(fileId, index);
-
-        if (success && uploadedFiles.length === 1) {
-            hasProcessedFiles.current = false;
-        }
-    };
-
     // Minimum quantity უნდა იყოს ფოტოების ჯამური რაოდენობა
     const minQuantity = Math.max(1, totalFilesQuantity);
 
@@ -263,7 +226,7 @@ export default function PicturesPageDetails({ product }: PicturesPageDetailsProp
         <>
             <Cover />
             <div className="container py-4" data-aos={"fade-up"}>
-                <HeaderTitle title={product.info.name} slug={product.info.slug} />
+                <HeaderTitle title={product.info.name} slug={generateSlug(product.category?.info?.slug, product.category_id, 'c')} />
                 <div className="row">
                     <div className="col-12 col-md-8 col-lg-9">
                         <div className='section-brands p-4'>

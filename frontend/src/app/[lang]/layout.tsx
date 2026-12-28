@@ -13,6 +13,8 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { notFound } from 'next/navigation';
 import { languages, isValidLanguage } from '@/shared/config/i18n';
 import {ContactProvider} from "@/context/ContactContext";
+import { getSiteData } from "@/shared/api/server";
+import { getSiteText, SITE_NAME, SITE_URL } from "@/shared/utils/seo";
 import ScrollToTop from "@/shared/components/ui/scroll/ScrollToTop";
 
 // Static params generation
@@ -28,21 +30,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
     const { lang } = await params; // await დამატებული
 
-    const titles: Record<string, string> = {
-        ka: 'Print Plus - სარეკლამო კომპანია',
-        en: 'Print Plus - Advertising Company',
-        ru: 'Print Plus - Рекламная компания'
-    };
-
-    const descriptions: Record<string, string> = {
-        ka: 'Print Plus - ციფრული და ოფსეტური ბეჭდვა',
-        en: 'Print Plus - Digital and Offset Printing',
-        ru: 'Print Plus - Цифровая и офсетная печать'
-    };
+    const { title, description } = getSiteText(lang);
 
     return {
-        title: titles[lang] || titles.ka,
-        description: descriptions[lang] || descriptions.ka,
+        metadataBase: new URL(SITE_URL),
+        title: { default: title, template: `%s | ${SITE_NAME}` },
+        description,
     };
 }
 
@@ -60,11 +53,13 @@ export default async function LangLayout({
         notFound();
     }
 
+    const siteData = await getSiteData(lang);
+
     return (
         <html lang={lang}>
         <body>
         <AuthProvider>
-            <LanguageProvider initialLang={lang}>
+            <LanguageProvider initialLang={lang} initialData={siteData}>
                 <ContactProvider>
                     <CartProvider>
                         <AOSProvider />

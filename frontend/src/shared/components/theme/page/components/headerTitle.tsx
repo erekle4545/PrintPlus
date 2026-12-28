@@ -1,19 +1,22 @@
-import Link from "next/link";
+'use client';
+
 import {useLanguage} from "@/context/LanguageContext";
 import LocalizedLink from "@/shared/components/LocalizedLink/LocalizedLink";
 
 interface HeaderTitleProps {
     title: string;
-    slug: string
+    slug: string;
+    /** Heading level; the size on the page is the same for both */
+    as?: 'h1' | 'h2';
 }
-export const HeaderTitle = ({ title,slug }: HeaderTitleProps) => {
+export const HeaderTitle = ({ title, slug, as: Heading = 'h1' }: HeaderTitleProps) => {
     const {t} = useLanguage();
     return (
         <div className="text-center">
             <nav>
                 <ol className="breadcrumb current-url-box justify-content-center custom-breadcrumb">
                     <li className="breadcrumb-item text_font">
-                        <Link href="/">{t('home','home')}</Link>
+                        <LocalizedLink href="/">{t('home','home')}</LocalizedLink>
                     </li>
                     {slug&&<li
                         className="breadcrumb-item text_font active"
@@ -24,12 +27,12 @@ export const HeaderTitle = ({ title,slug }: HeaderTitleProps) => {
                 </ol>
             </nav>
 
-            <h2
-                className="fw-bolder title_font_bold"
+            <Heading
+                className="h2 fw-bolder title_font_bold"
                 data-aos={"fade-up"}
             >
                 {title || null}
-            </h2>
+            </Heading>
         </div>
     );
 };

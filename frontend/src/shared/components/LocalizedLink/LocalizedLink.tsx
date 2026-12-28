@@ -13,6 +13,8 @@ interface LocalizedLinkProps {
     children: React.ReactNode;
     className?: string;
     onClick?: () => void;
+    style?: React.CSSProperties;
+    'aria-label'?: string;
 }
 
 function isExternalUrl(href: string) {
@@ -35,7 +37,7 @@ function localizeHref(href: Href, lang: string): Href {
         const normalized = href.startsWith('/') ? href : `/${href}`;
 
         // Already localized
-        if (normalized.startsWith(`/${lang}`)) return normalized;
+        if (normalized === `/${lang}` || normalized.startsWith(`/${lang}/`)) return normalized;
 
         // Root route
         if (normalized === '/') return `/${lang}`;
@@ -54,7 +56,7 @@ function localizeHref(href: Href, lang: string): Href {
     const normalizedPathname = pathname.startsWith('/') ? pathname : `/${pathname}`;
 
     // Already localized
-    if (normalizedPathname.startsWith(`/${lang}`)) return href;
+    if (normalizedPathname === `/${lang}` || normalizedPathname.startsWith(`/${lang}/`)) return href;
 
     // Root route
     if (normalizedPathname === '/') {
@@ -69,6 +71,8 @@ const LocalizedLink: React.FC<LocalizedLinkProps> = ({
                                                          children,
                                                          className,
                                                          onClick,
+                                                         style,
+                                                         'aria-label': ariaLabel,
                                                      }) => {
     const params = useParams();
     const lang = (params?.lang as string) || defaultLanguage;
@@ -76,7 +80,7 @@ const LocalizedLink: React.FC<LocalizedLinkProps> = ({
     const localizedHref = localizeHref(href, lang);
 
     return (
-        <Link href={localizedHref} className={className} onClick={onClick}>
+        <Link href={localizedHref} className={className} onClick={onClick} style={style} aria-label={ariaLabel}>
             {children}
         </Link>
     );

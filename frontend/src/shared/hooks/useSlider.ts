@@ -4,7 +4,8 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useCallback, useEffect, useState } from "react";
 
 export const useSlider = () => {
-    const { currentLanguage } = useLanguage();
+    const { currentLanguage, siteData } = useLanguage();
+    const serverSliders = siteData?.sliders ?? null;
 
     const [sliders, setSliders] = useState<SliderData[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
@@ -36,8 +37,15 @@ export const useSlider = () => {
     }, [currentLanguage?.id]);
 
     useEffect(() => {
-        fetchSlider();
-    }, [fetchSlider]);
+        if (!serverSliders) {
+            fetchSlider();
+        }
+    }, [fetchSlider, serverSliders]);
 
-    return { sliders, loading, error, refetch: fetchSlider };
+    return {
+        sliders: serverSliders ?? sliders,
+        loading: !serverSliders && loading,
+        error,
+        refetch: fetchSlider,
+    };
 };

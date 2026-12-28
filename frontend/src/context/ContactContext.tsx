@@ -27,7 +27,8 @@ export const ContactContext = createContext<ContactContextType | undefined>(
 export const ContactProvider = ({ children }: { children: ReactNode }) => {
     const [loading, setLoading] = useState<boolean>(false);
     const [data, setData] = useState<ContactTypes | null>(null);
-    const { currentLanguage } = useLanguage();
+    const { currentLanguage, siteData } = useLanguage();
+    const serverContact = siteData?.contact ?? null;
 
     const contactLoad = useCallback(async () => {
         setLoading(true);
@@ -51,13 +52,15 @@ export const ContactProvider = ({ children }: { children: ReactNode }) => {
 
     // Initial load
     useEffect(() => {
-        contactLoad();
-    }, [contactLoad]);
+        if (!serverContact) {
+            contactLoad();
+        }
+    }, [contactLoad, serverContact]);
 
     return (
         <ContactContext.Provider
             value={{
-                data,
+                data: serverContact ?? data,
                 loading,
                 refetch: contactLoad,
             }}
