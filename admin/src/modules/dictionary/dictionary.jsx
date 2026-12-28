@@ -70,6 +70,11 @@ const EditableCell = ({ value, options, onSave }) => {
     );
 };
 
+const errorText = (e, fallback) => {
+    const data = e?.response?.data;
+    return Object.values(data?.errors ?? {})[0]?.[0] || data?.message || fallback;
+};
+
 export default function Dictionary() {
     const http = useHttp();
     const { state } = useContext(Context);
@@ -112,10 +117,13 @@ export default function Dictionary() {
                 return;
             }
             setRows((data.data || []).map((item) => ({
+                // ერთ სიტყვას ყოველ ენაზე თავისი რიგი აქვს
+                key: `${item.id}-${item.translation_id}`,
                 id: item.id,
+                translation_id: item.translation_id,
                 word: item.word,
-                value: item.info?.value,
-                language_id: item.info?.language_id,
+                value: item.value,
+                language_id: item.language_id,
                 created_at: item.created_at
                     ? new Date(item.created_at).toLocaleDateString("ka-GE", {
                         year: "numeric",
@@ -170,35 +178,34 @@ export default function Dictionary() {
             loadData();
             toast.success("ჩანაწერი დაემატა!");
         } catch (e) {
-            if (e?.response?.status === 208) {
-                alreadyTranslated(e.response);
-                return;
-            }
-            toast.error("ვერ დაემატა!");
+            toast.error(errorText(e, "ვერ დაემატა!"));
         } finally {
             setSaving(false);
         }
     };
 
     const updateRow = async (row) => {
-        const previous = rows.find((item) => item.id === row.id);
-        const replace = (next) => setRows((prev) => prev.map((x) => (x.id === row.id ? next : x)));
+        const previous = rows.find((item) => item.key === row.key);
+        const replace = (next) => setRows((prev) => prev.map((x) => (x.key === row.key ? next : x)));
         replace(row);
         try {
-            await http.put(`dictionary/update/${row.id}`, row);
+            const { id, translation_id, word, value, language_id } = row;
+            await http.put(`dictionary/update/${id}`, { translation_id, word, value, language_id });
             toast.success("ჩანაწერი განახლდა!");
+            // აბრევიატურა საერთოა სიტყვის ყველა ენისთვის
+            loadData();
         } catch (e) {
             console.error(e);
             replace(previous);
-            toast.error("ვერ განახლდა!");
+            toast.error(errorText(e, "ვერ განახლდა!"));
         }
     };
 
-    const deleteRows = async (ids) => {
+    const deleteRows = async (keys) => {
         let failed = 0;
-        for (const id of ids) {
+        for (const { id, translation_id } of rows.filter((row) => keys.includes(row.key))) {
             try {
-                await http.delete("dictionary/delete/" + id);
+                await http.delete(`dictionary/delete/${id}`, { params: { translation_id } });
             } catch (e) {
                 console.error(e);
                 failed += 1;
@@ -338,7 +345,7 @@ export default function Dictionary() {
             </Row>
 
             <Table
-                rowKey="id"
+                rowKey="key"
                 size="middle"
                 columns={columns}
                 dataSource={rows}

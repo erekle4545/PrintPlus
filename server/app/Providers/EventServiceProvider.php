@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Events\Dictionary\DictionaryUpdate;
 use App\Events\Menu\MenuChanged;
+use App\Listeners\ClearDictionaryCache;
 use App\Listeners\ClearMenuCache;
 use App\Listeners\GenerateDictionary;
 use App\Listeners\UpdateMenuRoutes;
@@ -24,6 +25,7 @@ class EventServiceProvider extends ServiceProvider
             SendEmailVerificationNotification::class,
         ],
         DictionaryUpdate::class => [
+            ClearDictionaryCache::class,
             GenerateDictionary::class
         ],
         MenuChanged::class => [

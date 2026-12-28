@@ -6,7 +6,7 @@ use App\Helpers\Core\Multitenant;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SettingResource;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use App\Services\SiteCache;
 class ContactController extends Controller
 {
 
@@ -18,11 +18,8 @@ class ContactController extends Controller
     {
         $languageId = (int) $request->language_id;
 
-        $cacheKey = "settings:first:lang:{$languageId}";
-
-        $settings = Cache::tags(['settings'])
-            ->remember($cacheKey, now()->addDays(30), function () use ($languageId) {
-
+        $settings = app(SiteCache::class)
+            ->remember(SiteCache::SETTINGS, "lang:{$languageId}", function () use ($languageId) {
                 $model = Multitenant::getModel('Settings');
 
                 return $model::query()

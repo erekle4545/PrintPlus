@@ -72,7 +72,7 @@ class GenerateDictionary extends Command
             foreach ($dictionaryModel as $Word){
                 $Values = $dictionaryLanguageModel->where('language_id', $lang['id'])->where('dictionary_id', $Word['id']);
                 foreach ($Values as $value) {
-                    $content.="'".$Word['word']."'=>'".str_replace("'","",$value['value'])."',\n\t";
+                    $content.=var_export($Word['word'], true)."=>".var_export($value['value'], true).",\n\t";
                 }
             }
 

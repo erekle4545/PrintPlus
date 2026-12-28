@@ -9,7 +9,7 @@ use App\Models\Core\Products;
 use App\Models\Core\Slider;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use App\Services\SiteCache;
 
 class HomeController extends Controller
 {
@@ -115,10 +115,8 @@ class HomeController extends Controller
     {
         $languageId = (int) ($request->language_id ?? 1);
 
-        $cacheKey = "sliders:lang:{$languageId}";
-
-        $sliders = Cache::tags(['sliders', "sliders:lang:{$languageId}"])
-            ->remember($cacheKey, now()->addHours(12), function () use ($languageId) {
+        $sliders = app(SiteCache::class)
+            ->remember(SiteCache::SLIDERS, "lang:{$languageId}", function () use ($languageId) {
                 return Slider::query()
                     ->where('status', 1)
                     ->with(['info' => function ($q) use ($languageId) {

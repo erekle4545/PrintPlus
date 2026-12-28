@@ -161,48 +161,24 @@ class TeamController extends Controller
             $team->date = \Carbon\Carbon::parse(time());
             $team->save();
 
-            /**
-             * Attache covers
-             */
-            if (!is_null($team->info)) {
-                $coverModel = Multitenant::getModel('Cover');
-                $coverModel::where('coverable_type', Multitenant::getModel('TeamLanguage'))->where('coverable_id', $team->info->id)->delete();
-            }
-            if ($request->cover_id) {
-                //Remove covers
-
-                if (!is_null($team->info)) {
-                    foreach ($request->cover_id as $key => $value) {
-                        $coverModel::Create([
-                            'files_id'        => $value,
-                            'cover_type'     => $request->cover_type[$key],
-                            'coverable_type' => Multitenant::getModel('TeamLanguage'),
-                            'coverable_id'   => $team->info->id,
-                        ]);
-                    }
-                }
-            }
-
-            //Update category language
-            if (!is_null($team->info)) {
-                $team->info->title = $request->title;
-                $team->info->slug = $request->slug;
-                $team->info->text = $request->text;
-                $team->info->description = $request->description;
-                $team->info->save();
-
-                return new TeamResource($team);
-
-            }else{
-                TeamLanguage::create([
-                    'team_id'=>$team->id,
-                    'language_id'=>$request->language_id,
-                    'title'=>$request->title,
-                    'text'=>$request->text,
-                    'slug'=>$request->slug,
-                    'description' => $request->description,
-                ]);
-            }
+            $translation = TeamLanguage::updateOrCreate(
+                ['team_id' => $team->id, 'language_id' => $request->language_id],
+                ['title' => $request->title, 'slug' => $request->slug, 'text' => $request->text, 'description' => $request->description]
+            );
+
+            Cover::where('coverable_type', Multitenant::getModel('TeamLanguage'))->where('coverable_id', $translation->id)->delete();
+            foreach ($request->cover_id ?? [] as $key => $value) {
+                Cover::Create([
+                    'files_id'       => $value,
+                    'cover_type'     => $request->cover_type[$key],
+                    'coverable_type' => Multitenant::getModel('TeamLanguage'),
+                    'coverable_id'   => $translation->id,
+                ]);
+            }
+
+            return new TeamResource($team->load(['info' => function ($query) use ($request) {
+                $query->where('language_id', $request->language_id);
+            }]));
         } catch (Exception $e) {
             return response(['result' => 'not found'], 404)->header('Content-Type', 'application/json');
         }

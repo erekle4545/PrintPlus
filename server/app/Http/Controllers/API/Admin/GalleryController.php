@@ -163,50 +163,24 @@ class GalleryController extends Controller
 
 
 
-            /**
-             * Attache covers
-             */
-            if (!is_null($gallery->info)) {
-                $coverModel = Multitenant::getModel('Cover');
-                $coverModel::where('coverable_type', Multitenant::getModel('GalleryLanguage'))->where('coverable_id', $gallery->info->id)->delete();
-            }
-           if ($request->cover_id) {
-                //Remove covers
-
-                if (!is_null($gallery->info)) {
-                    foreach ($request->cover_id as $key => $value) {
-
-                        $coverModel::Create([
-                            'files_id'        => $value,
-                            'cover_type'     => $request->cover_type[$key],
-                            'coverable_type' => Multitenant::getModel('GalleryLanguage'),
-                            'coverable_id'   => $gallery->info->id,
-                        ]);
-                    }
-                }
-            }
-
-            //Update category language
-            if (!is_null($gallery->info)) {
-                $gallery->info->title = $request->title;
-                $gallery->info->slug = $request->slug;
-                $gallery->info->description = $request->description ?: " ";
-                $gallery->info->save();
-                //sleep(10);
-                //event(new MenuChanged());
-
-                return new GalleryResource($gallery);
-
-            }else{
-
-                GalleryLanguage::create([
-                    'gallery_id'=>$gallery->id,
-                    'language_id'=>$request->language_id,
-                    'title'=>$request->title,
-                    'slug'=>$request->slug,
-                    'description' => $request->description,
-                ]);
-            }
+            $translation = GalleryLanguage::updateOrCreate(
+                ['gallery_id' => $gallery->id, 'language_id' => $request->language_id],
+                ['title' => $request->title, 'slug' => $request->slug, 'description' => $request->description ?: ' ']
+            );
+
+            Cover::where('coverable_type', Multitenant::getModel('GalleryLanguage'))->where('coverable_id', $translation->id)->delete();
+            foreach ($request->cover_id ?? [] as $key => $value) {
+                Cover::Create([
+                    'files_id'       => $value,
+                    'cover_type'     => $request->cover_type[$key],
+                    'coverable_type' => Multitenant::getModel('GalleryLanguage'),
+                    'coverable_id'   => $translation->id,
+                ]);
+            }
+
+            return new GalleryResource($gallery->load(['info' => function ($query) use ($request) {
+                $query->where('language_id', $request->language_id);
+            }]));
         } catch (Exception $e) {
             return response(['result' => 'not found'], 404)->header('Content-Type', 'application/json');
         }

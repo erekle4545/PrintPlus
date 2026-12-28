@@ -28,6 +28,6 @@ class GenerateDictionary
      */
     public function handle(DictionaryUpdate $event)
     {
-       Artisan::call('dictionary:update', []);
+        // The texts are already saved: a problem here must not look like a failed save        try {            Artisan::call('dictionary:update', []);        } catch (\Throwable $e) {            report($e);        }
     }
 }

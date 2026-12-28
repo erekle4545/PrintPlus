@@ -1,1 +1,151 @@
-<?phpnamespace App\Http\Controllers\API\Admin;use App\Events\Dictionary\DictionaryUpdate;use App\Http\Controllers\Controller;use App\Http\Requests\StoreDictionary;use App\Http\Requests\StoreDictionaryUpdate;use App\Http\Resources\DictionaryResource;use App\Models\Core\Dictionary;use App\Models\Core\DictionaryLanguage;use Illuminate\Http\Request;use Illuminate\Support\Facades\Cache;class DictionaryController extends Controller{    /**     * Display a listing of the resource with server-side pagination & search.     */    public function index(Request $request)    {        $perPage = $request->input('per_page', 50);        $search  = $request->input('search');        $dateFrom = $request->input('date_from');        $dateTo   = $request->input('date_to');        $query = Dictionary::query()            ->orderBy('created_at', 'DESC')            ->with('info');        // Search by word or by translation value        if ($search) {            $query->where(function ($q) use ($search) {                $q->where('word', 'LIKE', "%{$search}%")                    ->orWhereHas('info', function ($sub) use ($search) {                        $sub->where('value', 'LIKE', "%{$search}%");                    });            });        }        // Date filters        if ($dateFrom) {            $query->whereDate('created_at', '>=', $dateFrom);        }        if ($dateTo) {            $query->whereDate('created_at', '<=', $dateTo);        }        return $query->paginate($perPage);    }    /**     * Get language IDs that already have a translation for a given word.     * Used by the frontend translate dialog.     */    public function languagesForWord(Request $request)    {        $word = $request->input('word');        if (!$word) {            return response()->json([]);        }        $languageIds = DictionaryLanguage::whereHas('dictionary', function ($q) use ($word) {            $q->where('word', $word);        })->pluck('language_id')->unique()->values();        return response()->json($languageIds);    }    /**     * Store a newly created resource in storage.     */    public function store(Request $request, StoreDictionary $storeDictionary)    {        Cache::tags(['translations'])->flush();        Cache::tags(['dictionaries'])->flush();        \DB::beginTransaction();        try {            // Check if this VALUE already exists for the given language            $issetWordLanguage = DictionaryLanguage::where('value', $request->value)                ->where('language_id', $request->language_id)                ->count();            if ($issetWordLanguage > 0) {                return response([                    'message' => 'ეს სიტყვა უკვე ნათარგმნია არჩეულ ენაზე',                ], 208)->header('Content-Type', 'application/json');            }            // Check if this ABBREVIATION already has a translation in the same language            if (!$request->id) {                $existingAbbr = Dictionary::where('word', $request->word)                    ->whereHas('info', function ($query) use ($request) {                        $query->where('language_id', $request->language_id);                    })                    ->first();                if ($existingAbbr) {                    return response([                        'message' => 'ეს აბრევიატურა უკვე არსებობს ამ ენაზე!',                    ], 208)->header('Content-Type', 'application/json');                }            }            if ($request->id) {                $word = Dictionary::findOrFail($request->id);            } else {                $word = Dictionary::create([                    'word' => $request->word,                ]);            }            $wordLanguage = DictionaryLanguage::create([                'dictionary_id' => $word->id,                'language_id'   => $request->language_id,                'value'         => $request->value,            ]);            event(new DictionaryUpdate());            \DB::commit();            return response([                'id'          => $word->id,                'word'        => $word->word,                'language_id' => $wordLanguage->language_id,                'value'       => $wordLanguage->value,                'created_at'  => $word->created_at,            ], 200)->header('Content-Type', 'application/json');        } catch (\Exception $e) {            \DB::rollBack();            return response(['result' => $e->getMessage()], 500)->header('Content-Type', 'application/json');        }    }    /**     * Update the specified resource in storage.     */    public function update(Request $request, StoreDictionaryUpdate $storeDictionaryUpdate, $id)    {        Cache::tags(['translations'])->flush();        Cache::tags(['dictionaries'])->flush();        $word = Dictionary::with(['info' => function ($query) use ($request) {            $query->where('language_id', $request->language_id ?: 1);        }])->findOrFail($id);        \DB::beginTransaction();        try {            $word->word = $request->word;            $word->save();            if ($word->info) {                $word->info->value = $request->value;                $word->info->save();            }            Cache::tags(['translations'])->flush();            Cache::tags(['dictionaries'])->flush();            event(new DictionaryUpdate());            \DB::commit();            return new DictionaryResource($word);        } catch (\Exception $e) {            \DB::rollBack();            return response(['result' => $e->getMessage()], 500)->header('Content-Type', 'application/json');        }    }    /**     * Remove the specified resource from storage.     */    public function destroy($id)    {        Cache::tags(['translations'])->flush();        Cache::tags(['dictionaries'])->flush();        Dictionary::destroy($id);        DictionaryLanguage::where('dictionary_id', $id)->delete();    }}
+<?php
+
+namespace App\Http\Controllers\API\Admin;
+
+use App\Events\Dictionary\DictionaryUpdate;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreDictionary;
+use App\Http\Requests\StoreDictionaryUpdate;
+use App\Models\Core\Dictionary;
+use App\Models\Core\DictionaryLanguage;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class DictionaryController extends Controller
+{
+    /**
+     * One row for every translation of a word, the newest first
+     */
+    public function index(Request $request)
+    {
+        $createdAt = DB::raw('COALESCE(translations.created_at, dictionaries.created_at)');
+
+        return Dictionary::query()
+            ->leftJoin('dictionary_languages as translations', 'translations.dictionary_id', '=', 'dictionaries.id')
+            ->select([
+                'dictionaries.id',
+                'dictionaries.word',
+                'translations.id as translation_id',
+                'translations.language_id',
+                'translations.value',
+            ])
+            ->selectRaw('COALESCE(translations.created_at, dictionaries.created_at) as created_at')
+            ->when($request->input('search'), function ($query, $search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('dictionaries.word', 'LIKE', "%{$search}%")
+                        ->orWhere('translations.value', 'LIKE', "%{$search}%");
+                });
+            })
+            ->when($request->input('date_from'), fn ($query, $date) => $query->whereDate($createdAt, '>=', $date))
+            ->when($request->input('date_to'), fn ($query, $date) => $query->whereDate($createdAt, '<=', $date))
+            ->orderByDesc($createdAt)
+            ->orderByDesc('dictionaries.id')
+            ->orderBy('translations.language_id')
+            ->paginate($request->input('per_page', 50));
+    }
+
+    /**
+     * Get language IDs that already have a translation for a given word.
+     * Used by the frontend translate dialog.
+     */
+    public function languagesForWord(Request $request)
+    {
+        if (!$request->input('word')) {
+            return response()->json([]);
+        }
+
+        return response()->json(
+            $this->translationsOf($request->input('word'))->pluck('language_id')->unique()->values()
+        );
+    }
+
+    public function store(StoreDictionary $request)
+    {
+        $dictionary = $request->id ? Dictionary::findOrFail($request->id) : null;
+        $word = $dictionary->word ?? $request->word;
+
+        if ($this->translationsOf($word)->where('language_id', $request->language_id)->exists()) {
+            return response()->json(['message' => 'ეს აბრევიატურა უკვე არსებობს ამ ენაზე!'], 208);
+        }
+
+        $translation = DB::transaction(function () use ($request, $dictionary, $word) {
+            $dictionary = $dictionary ?? $this->sameWord(Dictionary::query(), $word)->first() ?? Dictionary::create(['word' => $word]);
+
+            return $dictionary->infos()->create($request->only('language_id', 'value'));
+        });
+
+        event(new DictionaryUpdate());
+
+        return response()->json([
+            'id'             => $translation->dictionary_id,
+            'translation_id' => $translation->id,
+            'word'           => $word,
+            'language_id'    => $translation->language_id,
+            'value'          => $translation->value,
+            'created_at'     => $translation->created_at,
+        ]);
+    }
+
+    /**
+     * Changes the word, the text or the language of one translation
+     */
+    public function update(StoreDictionaryUpdate $request, $id)
+    {
+        $dictionary = Dictionary::with('infos')->findOrFail($id);
+        $translation = $request->translation_id
+            ? $dictionary->infos()->findOrFail($request->translation_id)
+            : $dictionary->infos()->firstOrNew(['language_id' => $request->language_id]);
+
+        // The site finds a text by its word and language: two of them would hide each other
+        $languages = $dictionary->infos->where('id', '!=', $translation->id)->pluck('language_id')->push($request->language_id);
+        $taken = $languages->duplicates()->isNotEmpty()
+            || $this->translationsOf($request->word)
+                ->where('dictionary_id', '!=', $dictionary->id)
+                ->whereIn('language_id', $languages)
+                ->exists();
+
+        if ($taken) {
+            return response()->json(['message' => 'ეს აბრევიატურა უკვე არსებობს ამ ენაზე!'], 422);
+        }
+
+        DB::transaction(function () use ($request, $dictionary, $translation) {
+            $dictionary->update(['word' => $request->word]);
+            $translation->fill($request->only('language_id', 'value'))->save();
+        });
+
+        event(new DictionaryUpdate());
+
+        return response()->json(['data' => ['id' => $dictionary->id, 'word' => $dictionary->word]]);
+    }
+
+    /**
+     * With a translation only it is removed; the word goes with its last one
+     */
+    public function destroy(Request $request, $id)
+    {
+        $dictionary = Dictionary::withCount('infos')->findOrFail($id);
+
+        if ($request->translation_id && $dictionary->infos_count > 1) {
+            $dictionary->infos()->where('id', $request->translation_id)->delete();
+        } else {
+            $dictionary->delete();
+        }
+
+        event(new DictionaryUpdate());
+
+        return response()->json(['success' => true]);
+    }
+
+    private function translationsOf(string $word)
+    {
+        return DictionaryLanguage::whereHas('dictionary', fn ($query) => $this->sameWord($query, $word));
+    }
+
+    /**
+     * Exactly the same letters: for the site "Cart" and "cart" are different words
+     */
+    private function sameWord($query, string $word)
+    {
+        return $query->whereRaw('BINARY word = ?', [$word]);
+    }
+}

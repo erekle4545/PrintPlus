@@ -3,16 +3,16 @@
 namespace App\Listeners;
 
 use App\Events\Menu\MenuChanged;
-use App\Services\MenuService;
+use App\Services\SiteCache;
 
 class ClearMenuCache
 {
-    public function __construct(private MenuService $menu)
+    public function __construct(private SiteCache $cache)
     {
     }
 
     public function handle(MenuChanged $event): void
     {
-        $this->menu->clearCache();
+        $this->cache->clear(SiteCache::MENU);
     }
 }

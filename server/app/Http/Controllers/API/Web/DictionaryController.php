@@ -6,163 +6,57 @@ use App\Http\Controllers\Controller;
 use App\Models\Core\Dictionary;
 use App\Models\Core\DictionaryLanguage;
 use App\Models\Core\Languages;
+use App\Services\SiteCache;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 
 class DictionaryController extends Controller
 {
-
-    public function getTranslations($langCode)
+    /**
+     * All the texts of a language: word => text
+     */
+    public function getTranslations($langCode, SiteCache $cache)
     {
-        $cacheKey = "translations:lang:{$langCode}";
-
-        $result = Cache::tags(['translations'])->get($cacheKey);
-
-        $fromCache = true;
-
-        if (!$result) {
-            $fromCache = false;
-
-            $language = Languages::where('code', $langCode)
-                ->where('status', 1)
-                ->first();
-
-            if (!$language) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Language not found'
-                ], 404);
-            }
-
-            $translations = DictionaryLanguage::where('language_id', $language->id)
-                ->with('dictionary:id,word')
-                ->get()
-                ->mapWithKeys(fn ($item) => [
-                    $item->dictionary->word => $item->value
-                ]);
-
-            $result = [
-                'success' => true,
-                'data' => $translations
-            ];
-
-            Cache::tags(['translations'])->put(
-                $cacheKey,
-                $result,
-                now()->addDays(30)
-            );
+        $language = Languages::where('code', $langCode)->where('status', 1)->first();
+        if (!$language) {
+            return $this->languageNotFound();
         }
 
-        return response()
-            ->json($result)
-            ->header('X-Cache-Hit', $fromCache ? 'true' : 'false')
-            ->header('X-Cache-Key', $cacheKey)
-            ->header('Cache-Control', 'public, max-age=86400, immutable');
+        $translations = $cache->remember(SiteCache::DICTIONARY, "translations:{$language->id}", function () use ($language) {
+            return DictionaryLanguage::where('language_id', $language->id)
+                ->with('dictionary:id,word')
+                ->orderBy('id')
+                ->get()
+                ->mapWithKeys(fn ($item) => [$item->dictionary->word => $item->value])
+                ->all();
+        });
+
+        return $this->answer((object) $translations);
     }
 
-
-    public function getByLanguage($langCode)
+    public function getByLanguage($langCode, SiteCache $cache)
     {
-        $cacheKey = "dictionaries:lang:{$langCode}";
+        $language = Languages::where('code', $langCode)->first();
+        if (!$language) {
+            return $this->languageNotFound();
+        }
 
-        $fromCache = Cache::tags(['dictionaries'])->has($cacheKey);
-
-
-        $result = Cache::tags(['dictionaries'])
-            ->remember($cacheKey, now()->addDays(30), function () use ($langCode) {
-
-                $language = Languages::where('code', $langCode)->first();
-
-                if (!$language) {
-                    return [
-                        'success' => false,
-                        'message' => 'Language not found',
-                        'status' => 404
-                    ];
-                }
-
-                $dictionaries = Dictionary::with(['infos' => function($query) use ($language) {
-                    $query->where('language_id', $language->id);
-                }])->get();
-
-                return [
-                    'success' => true,
-                    'data' => $dictionaries,
-                    'status' => 200
-                ];
-            });
-
-        return response()
-            ->json([
-                'success' => $result['success'],
-                'message' => $result['message'] ?? null,
-                'data' => $result['data'] ?? null
-            ], $result['status'])
-            ->header('X-Cache-Hit', $fromCache ? 'true' : 'false')
-            ->header('X-Cache-Key', $cacheKey)
-            ->header('Cache-Control', 'public, max-age=86400, immutable');
+        return $this->answer($cache->remember(SiteCache::DICTIONARY, "words:{$language->id}", function () use ($language) {
+            return Dictionary::with(['infos' => fn ($query) => $query->where('language_id', $language->id)])->get()->toArray();
+        }));
     }
 
     /**
-     * Clear translations cache
-     * Call this when dictionary is updated
+     * The browser asks again every time, otherwise a visitor would see the old texts after a change
      */
-    public function clearTranslationsCache()
+    private function answer($data)
     {
-        Cache::tags(['translations'])->flush();
-        Cache::tags(['dictionaries'])->flush();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Cache cleared successfully'
-        ]);
+        return response()->json(['success' => true, 'data' => $data])->header('Cache-Control', 'no-cache');
     }
-//    public function getTranslations($langCode)
-//    {
-//        $language = Languages::where('code', $langCode)
-//            ->where('status', 1)
-//            ->first();
-//
-//        if (!$language) {
-//            return response()->json([
-//                'success' => false,
-//                'message' => 'Language not found'
-//            ], 404);
-//        }
-//
-//        $translations = DictionaryLanguage::where('language_id', $language->id)
-//            ->with('dictionary')
-//            ->get()
-//            ->mapWithKeys(function ($item) {
-//                return [$item->dictionary->word => $item->value];
-//            });
-//
-//        return response()->json([
-//            'success' => true,
-//            'data' => $translations
-//        ]);
-//    }
-//
-//    public function getByLanguage($langCode)
-//    {
-//        $language = Languages::where('code', $langCode)->first();
-//
-//        if (!$language) {
-//            return response()->json([
-//                'success' => false,
-//                'message' => 'Language not found'
-//            ], 404);
-//        }
-//
-//        $dictionaries = Dictionary::with(['infos' => function($query) use ($language) {
-//            $query->where('language_id', $language->id);
-//        }])->get();
-//
-//        return response()->json([
-//            'success' => true,
-//            'data' => $dictionaries
-//        ]);
-//    }
+
+    private function languageNotFound()
+    {
+        return response()->json(['success' => false, 'message' => 'Language not found'], 404);
+    }
 
     public function store(Request $request)
     {

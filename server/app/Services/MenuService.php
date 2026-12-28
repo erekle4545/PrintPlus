@@ -3,8 +3,6 @@
 namespace App\Services;
 
 use App\Models\Core\Menu;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 /**
@@ -12,18 +10,16 @@ use Illuminate\Support\Str;
  */
 class MenuService
 {
-    private const VERSION_KEY = 'menus:version';
+    public function __construct(private SiteCache $cache)
+    {
+    }
 
     /**
      * Active items translated to the language
      */
     public function tree(int $languageId): array
     {
-        // The version is read before the database: a tree that was loaded while the menu was being
-        // changed is saved under the old version, and nobody gets it afterwards
-        $version = Cache::get(self::VERSION_KEY, 0);
-
-        return Cache::remember("menu:tree:{$version}:lang:{$languageId}", now()->addDays(30), function () use ($languageId) {
+        return $this->cache->remember(SiteCache::MENU, "tree:{$languageId}", function () use ($languageId) {
             $translation = fn ($query) => $query->where('language_id', $languageId);
 
             return Menu::active()
@@ -36,16 +32,6 @@ class MenuService
                 ->toTree(null)
                 ->toArray();
         });
-    }
-
-    /**
-     * Call it after the changes are committed
-     */
-    public function clearCache(): void
-    {
-        Cache::forever(self::VERSION_KEY, (string) Str::uuid());
-
-        $this->refreshSite();
     }
 
     /**
@@ -92,25 +78,5 @@ class MenuService
             'title' => Str::limit($title, 97),
             'slug' => $slug,
         ]);
-    }
-
-    /**
-     * The site keeps the menu for a minute. With a secret in both .env files it is told to read it again at once
-     */
-    private function refreshSite(): void
-    {
-        $secret = config('services.frontend.revalidate_secret');
-        if (!$secret || !config('app.frontend_url')) {
-            return;
-        }
-
-        try {
-            Http::timeout(3)
-                ->withToken($secret)
-                ->post(rtrim(config('app.frontend_url'), '/') . '/revalidate')
-                ->throw();
-        } catch (\Throwable $e) {
-            report($e);
-        }
     }
 }
