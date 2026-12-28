@@ -54,13 +54,17 @@ export function getProductPath(product: Product | null): string | null {
     return `/${product.category.info.slug}/${generateSlug(product.info.slug, product.id, 'pr')}`;
 }
 
+const ENTITIES: Record<string, string> = {
+    nbsp: ' ', quot: '"', apos: "'", lt: '<', gt: '>', amp: '&',
+    ldquo: '“', rdquo: '”', bdquo: '„', lsquo: '‘', rsquo: '’',
+    laquo: '«', raquo: '»', ndash: '–', mdash: '—', hellip: '…',
+};
+
 export function toPlainText(html: string | null | undefined, max = 160): string {
     const text = (html ?? '')
         .replace(/<[^>]*>/g, ' ')
-        .replace(/&nbsp;/g, ' ')
-        .replace(/&quot;/g, '"')
-        .replace(/&#0?39;/g, "'")
-        .replace(/&amp;/g, '&')
+        .replace(/&#(\d{1,6});/g, (_, code) => String.fromCodePoint(Number(code)))
+        .replace(/&([a-z]+);/g, (entity, name) => ENTITIES[name] ?? entity)
         .replace(/\s+/g, ' ')
         .trim();
     return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
