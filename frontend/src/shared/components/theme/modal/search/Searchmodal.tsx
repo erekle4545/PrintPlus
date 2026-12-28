@@ -5,6 +5,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import LocalizedLink from '@/shared/components/LocalizedLink/LocalizedLink';
 import { generateSlug } from "@/shared/utils/mix";
 import SearchMOdalCloseIcon from '@/shared/assets/icons/search/search_modal_close.svg';
+import { getImageUrl } from "@/shared/utils/imageHelper";
 import styles from './SearchModal.module.css';
 import {axiosInstance} from "@/shared/hooks/useHttp";
 
@@ -26,7 +27,8 @@ interface SearchModalProps {
 
 export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
 
-    const { t } = useLanguage();
+    const { t, currentLanguage } = useLanguage();
+    const languageId = currentLanguage?.id;
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
     const [loading, setLoading] = useState(false);
@@ -87,31 +89,31 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             return;
         }
 
-        const timeoutId = setTimeout(() => {
-            performSearch(searchQuery);
-        }, 500); // Wait 500ms after user stops typing
+        // The answer to an earlier text must not replace the newer one
+        const controller = new AbortController();
+        const timeoutId = setTimeout(async () => {
+            setLoading(true);
 
-        return () => clearTimeout(timeoutId);
-    }, [searchQuery]);
-
-    const performSearch = async (query: string) => {
-        setLoading(true);
-
-        try {
-            const response = await axiosInstance(`/search?query=${encodeURIComponent(query)}`);
-
-            if (response.data.success) {
-                setSearchResults(response.data.data);
-            } else {
+            try {
+                const response = await axiosInstance('/search', {
+                    params: { query: searchQuery, language_id: languageId },
+                    signal: controller.signal,
+                });
+                setSearchResults(response.data.success ? response.data.data : []);
+            } catch (error) {
+                if (controller.signal.aborted) return;
+                console.error('Search error:', error);
                 setSearchResults([]);
             }
-        } catch (error) {
-            console.error('Search error:', error);
-            setSearchResults([]);
-        } finally {
             setLoading(false);
-        }
-    };
+        }, 500); // Wait 500ms after user stops typing
+
+        return () => {
+            clearTimeout(timeoutId);
+            controller.abort();
+            setLoading(false);
+        };
+    }, [searchQuery, languageId]);
 
     const handleSearch = (query: string) => {
         setSearchQuery(query);
@@ -189,14 +191,14 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                         <div className={styles.searchResultsList}>
                             {searchResults.map((result) => (
                                 <LocalizedLink
-                                    key={result.id}
+                                    key={`${result.type}-${result.id}`}
                                     href={getResultUrl(result)}
                                     className={styles.searchResultItem}
                                     onClick={handleResultClick}
                                 >
                                     {result.image && (
                                         <div className={styles.searchResultImage}>
-                                            <img src={result.image} alt={result.title} />
+                                            <img src={getImageUrl(result.image)} alt={result.title} />
                                         </div>
                                     )}
                                     <div className={styles.searchResultContent}>

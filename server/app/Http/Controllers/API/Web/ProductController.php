@@ -37,6 +37,7 @@
 
         $products = Products::query()
             ->where('category_id', $data['category_id'])
+            ->active()
             ->with([
                 'info' => function($q) use ($data) {
                     $q->where('language_id', $data['language_id'])
@@ -156,11 +157,11 @@
                     'materials.covers',
                     'printTypes',
                     'extras'
-                ])->findOrFail($id);
+                ])->active()->findOrFail($id);
 
                 //if we can not find Category with id and language, select very first Category ignoring Language
                 if (is_null($Products->info)) {
-                    $Products = $model::with(['info', 'info.covers', 'colors', 'sizes','materials.covers', 'printTypes', 'extras'])->findOrFail($id);
+                    $Products = $model::with(['info', 'info.covers', 'colors', 'sizes','materials.covers', 'printTypes', 'extras'])->active()->findOrFail($id);
                 }
 
                 // Format attributes for frontend

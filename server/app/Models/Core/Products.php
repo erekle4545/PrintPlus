@@ -102,4 +102,12 @@ class Products extends Model
     {
         return $this->morphToMany(Multitenant::getModel('Files'), 'coverable')->withPivot(['cover_type','quantity']);
     }
+
+    /**
+     * Only what the admin has not switched off is shown on the site
+     */
+    public function scopeActive($query)
+    {
+        $query->where('status', config('page.status.active'));
+    }
 }

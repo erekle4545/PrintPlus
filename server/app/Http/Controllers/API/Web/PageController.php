@@ -30,7 +30,7 @@ class PageController extends Controller
                         ->with('covers');
                 },
                 'categories' => function ($qu) use ($languageId) {
-                    $qu->with([
+                    $qu->active()->with([
                         'info' => function ($q) use ($languageId) {
                             $q->where('language_id', $languageId)
                                 ->with('covers');
@@ -40,7 +40,7 @@ class PageController extends Controller
             ])
                 ->select(['id', 'template_id', 'show_home_page', 'status'])
                 ->where('id', $pageId)
-                ->where('status', 1)
+                ->active()
                 ->first();
         }
         // Check if slug contains category ID (-c + number)
@@ -67,7 +67,7 @@ class PageController extends Controller
 
                 ->select(['id', 'status', 'page_id'])
                 ->where('id', $categoryId)
-                ->where('status', 1)
+                ->active()
                 ->first();
         }
 

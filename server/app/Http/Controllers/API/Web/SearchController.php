@@ -22,7 +22,7 @@ class SearchController extends Controller
         ]);
 
         $query = $request->input('query');
-        $languageId = $request->input('language_id', 1);
+        $languageId = (int) ($request->input('language_id') ?: 1);
 
         // Cache search results for 5 minutes
         $cacheKey = "search:{$languageId}:{$query}";
@@ -47,45 +47,54 @@ class SearchController extends Controller
     private function performSearch(string $query, int $languageId)
     {
         $results = [];
+        // "%" and "_" typed by the customer are ordinary characters
+        $like = '%' . addcslashes($query, '%_\\') . '%';
 
         // Search Products
         $products = Products::with(['info' => function ($q) use ($languageId) {
-            $q->where('language_id', $languageId);
-        },'covers','category.info:category_id,id,slug'])
-            ->whereHas('info', function ($q) use ($query, $languageId) {
+            $q->where('language_id', $languageId)->with('covers');
+        }, 'category.infos:id,category_id,language_id,slug'])
+            ->whereHas('info', function ($q) use ($like, $languageId) {
                 $q->where('language_id', $languageId)
-                    ->where(function ($subQ) use ($query) {
-                        $subQ->where('name', 'like', "%{$query}%")
-                            ->orWhere('description', 'like', "%{$query}%");
+                    ->where(function ($subQ) use ($like) {
+                        $subQ->where('name', 'like', $like)
+                            ->orWhere('description', 'like', $like);
                     });
             })
-            ->where('status', 1)
+            ->active()
             ->limit(10)
             ->get();
 
         foreach ($products as $product) {
+            $categories = $product->category?->infos ?? collect();
+            $category = $categories->firstWhere('language_id', $languageId) ?? $categories->first();
+
+            if (!$category) {
+                continue;
+            }
+
             $results[] = [
                 'id' => $product->id,
                 'title' => $product->info->name ?? 'N/A',
                 'description' => $product->info->description ?? null,
                 'type' => 'product',
-                'slug' => $product->category->info->slug.'/'.$product->info->slug,
-                'image' => $product->covers->first()?->path ?? null,
+                'slug' => $category->slug.'/'.$product->info->slug,
+                'image' => $product->info->covers->first()?->output_path,
             ];
         }
 
         // Search Categories
         $categories = Category::with(['info' => function ($q) use ($languageId) {
-            $q->where('language_id', $languageId);
+            $q->where('language_id', $languageId)->with('covers');
         }])
-            ->whereHas('info', function ($q) use ($query, $languageId) {
+            ->whereHas('info', function ($q) use ($like, $languageId) {
                 $q->where('language_id', $languageId)
-                    ->where(function ($subQ) use ($query) {
-                        $subQ->where('title', 'like', "%{$query}%")
-                            ->orWhere('description', 'like', "%{$query}%");
+                    ->where(function ($subQ) use ($like) {
+                        $subQ->where('title', 'like', $like)
+                            ->orWhere('description', 'like', $like);
                     });
             })
-            ->where('status', 1)
+            ->active()
             ->limit(5)
             ->get();
 
@@ -97,7 +106,7 @@ class SearchController extends Controller
                 'type' => 'category',
                 'slug' => $category->info->slug ?? null,
                 'category_id' => $category->id,
-                'image' => $category->covers->first()?->path ?? null,
+                'image' => $category->info->covers->first()?->output_path,
             ];
         }
 
@@ -105,14 +114,14 @@ class SearchController extends Controller
         $pages = Page::with(['info' => function ($q) use ($languageId) {
             $q->where('language_id', $languageId);
         }])
-            ->whereHas('info', function ($q) use ($query, $languageId) {
+            ->whereHas('info', function ($q) use ($like, $languageId) {
                 $q->where('language_id', $languageId)
-                    ->where(function ($subQ) use ($query) {
-                        $subQ->where('title', 'like', "%{$query}%")
-                            ->orWhere('description', 'like', "%{$query}%");
+                    ->where(function ($subQ) use ($like) {
+                        $subQ->where('title', 'like', $like)
+                            ->orWhere('description', 'like', $like);
                     });
             })
-            ->where('status', 1)
+            ->active()
             ->limit(5)
             ->get();
 

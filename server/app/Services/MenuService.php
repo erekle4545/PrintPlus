@@ -22,7 +22,15 @@ class MenuService
         return $this->cache->remember(SiteCache::MENU, "tree:{$languageId}", function () use ($languageId) {
             $translation = fn ($query) => $query->where('language_id', $languageId);
 
+            // A link to a page that is switched off would only show "not found"; a heading of a dropdown stays
+            $switchedOff = fn ($query) => $query->where('status', '!=', config('page.status.active'));
+
             return Menu::active()
+                ->where(fn ($query) => $query
+                    ->has('children')
+                    ->orWhere(fn ($query) => $query
+                        ->whereDoesntHave('page', $switchedOff)
+                        ->whereDoesntHave('category', $switchedOff)))
                 ->whereHas('info', $translation)
                 ->with(['info' => $translation])
                 ->orderBy('order')

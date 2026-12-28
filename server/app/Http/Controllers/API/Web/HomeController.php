@@ -35,6 +35,7 @@ class HomeController extends Controller
         // text pages
         $homeTextPages = Page::query()
             ->where('template_id',config('page.templates.text.id'))
+            ->active()
             ->where('show_home_page',1)->with('info',function($q) use ($languageId) {
             $q->where('language_id', $languageId);
             $q->with('covers');
@@ -46,6 +47,7 @@ class HomeController extends Controller
         // about page
         $aboutPage = Page::query()
             ->where('template_id',config('page.templates.about.id'))
+            ->active()
             ->where('show_home_page',1)->with('info',function($q) use ($languageId) {
             $q->where('language_id', $languageId);
             $q->with('covers');
@@ -57,13 +59,14 @@ class HomeController extends Controller
         // services
         $homeServices = Page::query()
             ->where('template_id',config('page.templates.services.id'))
+            ->active()
             ->where('show_home_page',1)->with(['info'=>function($q) use ($languageId) {
                 $q->where('language_id', $languageId);
                 $q->with('covers');
                 $q->select(['id','title','slug','page_id','language_id']);
             },
               'categories' => function ($qu) use ($languageId) {
-                    $qu->with([
+                    $qu->active()->with([
                         'info' => function ($q) use ($languageId) {
                             $q->where('language_id', $languageId)
                                 ->with('covers');
@@ -76,7 +79,7 @@ class HomeController extends Controller
 
         // featured products
         $featuredProducts = Category::query()
-            ->where('status',1)
+            ->active()
             ->with(['info'=>function($q) use ($languageId) {
                 $q->where('language_id', $languageId);
                 $q->with('covers');
