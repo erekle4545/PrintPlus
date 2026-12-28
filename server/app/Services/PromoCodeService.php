@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\PromoCodeException;
 use App\Models\Core\PromoCode;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 
 class PromoCodeService
 {
@@ -12,6 +13,8 @@ class PromoCodeService
     private const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
     private const LENGTH = 8;
     private const CHUNK = 1000;
+    // Wrong codes a customer can try in a minute, so that nobody can guess them
+    private const WRONG_CODES = 20;
 
     /**
      * The promo code, if the customer can use it for an order of this amount
@@ -22,11 +25,17 @@ class PromoCodeService
      */
     public function find(string $code, int $userId, float $subtotal, bool $lock = false): PromoCode
     {
+        $wrongCodes = "promo-wrong-codes:{$userId}";
+        if (RateLimiter::tooManyAttempts($wrongCodes, self::WRONG_CODES)) {
+            throw new PromoCodeException('too_many');
+        }
+
         $promo = PromoCode::where('code', PromoCode::normalize($code))
             ->when($lock, fn ($query) => $query->lockForUpdate())
             ->first();
 
         if (!$promo || !$promo->active) {
+            RateLimiter::hit($wrongCodes);
             throw new PromoCodeException('not_found');
         }
         if ($promo->starts_at && $promo->starts_at->isFuture()) {

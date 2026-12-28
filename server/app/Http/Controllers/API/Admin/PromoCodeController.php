@@ -7,10 +7,13 @@ use App\Http\Requests\GeneratePromoCodes;
 use App\Http\Requests\StorePromoCode;
 use App\Models\Core\PromoCode;
 use App\Services\PromoCodeService;
+use App\Traits\StreamsRows;
 use Illuminate\Http\Request;
 
 class PromoCodeController extends Controller
 {
+    use StreamsRows;
+
     public function index(Request $request)
     {
         return PromoCode::query()
@@ -26,12 +29,11 @@ class PromoCodeController extends Controller
      */
     public function export(Request $request)
     {
-        return response()->json(
+        return $this->streamRows(
             PromoCode::query()
                 ->withCount('uses')
                 ->filter($request->input('search'), $request->input('batch'))
                 ->orderBy('id')
-                ->get()
         );
     }
 

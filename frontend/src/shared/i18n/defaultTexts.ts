@@ -89,6 +89,7 @@ const DEFAULT_TEXTS: Record<string, [ka: string, en: string, ru: string]> = {
     "checkout.promo.min_total": ["ეს პრომო კოდი მოქმედებს {amount} ₾-დან", "This promo code works for orders from {amount} ₾", "Промокод действует для заказов от {amount} ₾"],
     "checkout.promo.used_up": ["ეს პრომო კოდი უკვე გამოყენებულია", "This promo code has already been used", "Этот промокод уже использован"],
     "checkout.promo.already_used": ["თქვენ უკვე გამოიყენეთ ეს პრომო კოდი", "You have already used this promo code", "Вы уже использовали этот промокод"],
+    "checkout.promo.too_many": ["ძალიან ბევრი მცდელობა, სცადეთ ერთ წუთში", "Too many attempts, please try again in a minute", "Слишком много попыток, попробуйте через минуту"],
     "checkout.promo.error": ["პრომო კოდის შემოწმება ვერ მოხერხდა, სცადეთ თავიდან", "Could not check the promo code, please try again", "Не удалось проверить промокод, попробуйте ещё раз"],
     "checkout.promo.refused": ["პრომო კოდი აღარ მოქმედებს, გადაამოწმეთ თანხა", "The promo code no longer works, please check the amount", "Промокод больше не действует, проверьте сумму"],
     "checkout.total.price": ["სულ ჯამი", "Total", "Итого"],

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Core\Order;
 use App\Models\Core\OrderItem;
 use App\Models\Core\Cover;
+use App\Traits\StreamsRows;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Validator;
 
 class OrderController extends Controller
 {
+    use StreamsRows;
+
     /**
      * ყველა შეკვეთის მიღება (ადმინისთვის)
      */
@@ -35,17 +38,12 @@ class OrderController extends Controller
      */
     public function export(Request $request)
     {
-        $orders = $this->filtered($request)
-            ->with('items')
-            ->when($request->input('ids'), fn ($query, $ids) => $query->whereIn('id', $ids))
-            ->get()
-            ->each
-            ->setAppends(['payment_method_name']);
-
-        return response()->json([
-            'success' => true,
-            'data' => $orders,
-        ]);
+        return $this->streamRows(
+            $this->filtered($request)
+                ->with('items')
+                ->when($request->input('ids'), fn ($query, $ids) => $query->whereIn('id', $ids)),
+            fn ($order) => $order->setAppends(['payment_method_name'])
+        );
     }
 
     /**
@@ -63,7 +61,8 @@ class OrderController extends Controller
         $paymentStatus = $request->input('payment_status');
         $search = $request->input('search');
 
-        $query = Order::orderBy('created_at', 'desc');
+        // id-ც, რომ ერთ წამში შექმნილი შეკვეთა ორ გვერდზე არ მოხვდეს და არც გამოტოვდეს
+        $query = Order::orderBy('created_at', 'desc')->orderBy('id', 'desc');
 
         // სტატუსის ფილტრი
         if ($status) {

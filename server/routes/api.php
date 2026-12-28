@@ -278,9 +278,7 @@ Route::prefix('web')->middleware('auth:sanctum')->group(function () {
         Route::get('checkout', [ConfigController::class, 'getCheckoutConfig']);
     });
 
-    // Limited, so that nobody can guess the codes
-    Route::post('/promo-codes/check', [\App\Http\Controllers\API\Web\Order\PromoCodeController::class, 'check'])
-        ->middleware('throttle:20,1,promo');
+    Route::post('/promo-codes/check', [\App\Http\Controllers\API\Web\Order\PromoCodeController::class, 'check']);
 
     // orders
     Route::prefix('orders')->group(function () {

@@ -159,7 +159,7 @@ const OrderList = () => {
             const { data } = await http.get('admin/orders/export', {
                 params: selected.length ? { ids: selected } : filterParams(query),
             });
-            await exportExcel(`შეკვეთები ${dayjs().format('DD-MM-YYYY')}`, orderSheets(data.data, statuses, paymentStatuses));
+            await exportExcel(`შეკვეთები ${dayjs().format('DD-MM-YYYY')}`, orderSheets(data, statuses, paymentStatuses));
         } catch (err) {
             requestErrorAlert(err);
         } finally {
