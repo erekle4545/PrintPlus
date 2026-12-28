@@ -173,19 +173,28 @@ class CartController extends Controller
 
     /**
      * @param mixed $value list of {file_id, quantity}, or the same list as JSON
-     * @return array [file id => quantity], only files that exist
+     * @return array [file id => quantity], only files that this customer has uploaded
      */
     private function uploadedFiles($value): array
     {
         $list = is_string($value) ? json_decode($value, true) : $value;
         $files = [];
+        $urls = [];
 
         foreach (is_array($list) ? $list : [] as $file) {
             $id = (int) ($file['file_id'] ?? 0);
             $files[$id] = ($files[$id] ?? 0) + max(1, (int) ($file['quantity'] ?? 1));
+            $urls[$id] = (string) ($file['url'] ?? '');
         }
 
-        return array_intersect_key($files, Files::whereIn('id', array_keys($files))->pluck('id', 'id')->all());
+        // The numbers of the files are easy to guess. Whose session has ended after the upload
+        // still knows the link of the file, that cannot be guessed
+        $own = Files::whereIn('id', array_keys($files))->get()->filter(
+            fn (Files $file) => ($this->isAuthenticated() && $file->user_id == auth('sanctum')->id())
+                || str_ends_with($urls[$file->id], '/' . $file->output_path)
+        );
+
+        return array_intersect_key($files, $own->pluck('id', 'id')->all());
     }
 
     private function covers(Model $item): Builder

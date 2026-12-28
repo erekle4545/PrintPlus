@@ -1,0 +1,5 @@
+# Only files to look at and download are here: nothing of it may be run on the server
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule "(?i)\.(php\d*|phtml|phar|phps|pht|cgi|pl|py|sh|asp|aspx|jsp|html?|shtml)(\.|/|$)" - [F,L]
+</IfModule>
