@@ -6,18 +6,54 @@ import { useSearchParams } from "next/navigation";
 import { useLocalizedRouter } from "@/shared/hooks/useLocalizedRouter";
 import Cover from "@/shared/components/theme/header/cover/cover";
 import Button from "@/shared/components/ui/button/Button";
+import PayOrderButton from "@/shared/components/order/PayOrderButton";
+import { axiosInstance } from "@/shared/hooks/useHttp";
+
+function PaymentLoader() {
+    return (
+        <div>
+            <Cover />
+            <div className="container text-center p-5">
+                <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </div>
+    );
+}
 
 function PaymentContent() {
     const { t } = useLanguage();
     const searchParams = useSearchParams();
     const router = useLocalizedRouter();
+    const [orderId, setOrderId] = useState<number | null>(null);
     const [status, setStatus] = useState<'success' | 'failed' | null>(null);
 
     useEffect(() => {
-        const statusParam = searchParams.get('status');
-        if (statusParam === 'success' || statusParam === 'failed') {
-            setStatus(statusParam);
+        const result = searchParams.get('status') === 'success' ? 'success' : 'failed';
+        const transaction = searchParams.get('transaction');
+
+        if (!searchParams.get('status')) {
+            router.push('/profile/orders-history');
+            return;
         }
+        if (!transaction) {
+            setStatus(result);
+            return;
+        }
+
+        // The address can say anything, so the server asks the bank what has happened with the payment
+        axiosInstance.post('/payments/status', { transaction_id: transaction })
+            .then(({ data }) => {
+                setOrderId(data.order.id);
+                setStatus(
+                    data.order.payment_status === 'paid' ? 'success'
+                        : data.transaction.status === 'failed' ? 'failed'
+                            : result
+                );
+            })
+            .catch(() => setStatus(result));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchParams]);
 
     const handleGoHome = () => {
@@ -152,13 +188,17 @@ function PaymentContent() {
                     </div>
 
                     <div className="d-flex gap-3 justify-content-center flex-wrap">
-                        <Button
-                            onClick={() => router.push('/cart')}
-                            className={'title_font btn-success'}
-                            variant={'my-btn-blue'}
-                        >
-                            {t('try_again', 'თავიდან ცდა')}
-                        </Button>
+                        {orderId ? (
+                            <PayOrderButton orderId={orderId} retry />
+                        ) : (
+                            <Button
+                                onClick={handleViewOrders}
+                                className={'title_font btn-success'}
+                                variant={'my-btn-blue'}
+                            >
+                                {t('view_orders', 'ჩემი შეკვეთები')}
+                            </Button>
+                        )}
                         <Button
                             onClick={handleGoHome}
                             className={'title_font'}
@@ -185,21 +225,12 @@ function PaymentContent() {
         );
     }
 
-    return null;
+    return <PaymentLoader />;
 }
 
 export default function PaymentPage() {
     return (
-        <Suspense fallback={
-            <div>
-                <Cover />
-                <div className="container text-center p-5">
-                    <div className="spinner-border text-primary" role="status">
-                        <span className="visually-hidden">Loading...</span>
-                    </div>
-                </div>
-            </div>
-        }>
+        <Suspense fallback={<PaymentLoader />}>
             <PaymentContent />
         </Suspense>
     );

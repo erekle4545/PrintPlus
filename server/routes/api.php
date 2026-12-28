@@ -209,27 +209,8 @@ Route::prefix('web')->group(function () {
 
 
     Route::prefix('payments')->group(function () {
-        // Initialize payment (can be called by guest or authenticated user)
-        Route::post('/initialize', [PaymentController::class, 'initializePayment'])
-            ->name('payments.initialize');
-        // BOG callback endpoint (no auth required)
+        // BOG callback endpoint (no auth required: the status is checked with the bank)
         Route::post('callback', [PaymentController::class, 'callback'])->name('payments.callback');
-
-        // BOG webhook endpoint (no auth required, verified by signature)
-        Route::post('/webhook/bog', [PaymentController::class, 'webhook'])
-            ->name('payments.webhook.bog');
-
-        // Check transaction status
-        Route::post('/status', [PaymentController::class, 'checkStatus'])
-            ->name('payments.status');
-
-        // Get transaction details
-        Route::get('/transactions/{transactionId}', [PaymentController::class, 'getTransactionDetails'])
-            ->name('payments.transaction.details');
-
-        // Get all transactions for an order
-        Route::post('/transactions/order', [PaymentController::class, 'getOrderTransactions'])
-            ->name('payments.order.transactions');
     });
 
 
@@ -300,7 +281,7 @@ Route::prefix('web')->middleware('auth:sanctum')->group(function () {
 
 
     Route::prefix('payments')->group(function () {
-        // Initialize payment (can be called by guest or authenticated user)
+        // Initialize payment
         Route::post('/initialize', [PaymentController::class, 'initializePayment'])
             ->name('payments.initialize');
 

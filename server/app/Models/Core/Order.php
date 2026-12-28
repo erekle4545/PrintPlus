@@ -169,10 +169,12 @@ class Order extends Model
         $totalRefunded = $this->refunds()->completed()->sum('amount');
 
         // Determine payment status
-        $paymentStatus = 'pending';
-        if ($totalPaid >= $this->total) {
+        $lastPayment = $this->payments()->latest('id')->first();
+        $paymentStatus = $lastPayment && $lastPayment->hasFailed() ? 'failed' : 'pending';
+        if ($totalPaid > 0 && $totalPaid >= $this->total) {
             $paymentStatus = 'paid';
         }
+
         if ($totalRefunded > 0) {
             $paymentStatus = $totalRefunded >= $this->total ? 'refunded' : 'partially_refunded';
         }
@@ -183,6 +185,14 @@ class Order extends Model
             'payment_status' => $paymentStatus,
             'paid_at' => $paymentStatus === 'paid' && !$this->paid_at ? now() : $this->paid_at,
         ]);
+    }
+
+    /**
+     * Older orders can have "bog_card", which is the same card payment
+     */
+    public function getPaymentMethodAttribute($value)
+    {
+        return $value === 'bog_card' ? 'card' : $value;
     }
 
     /**
@@ -342,6 +352,9 @@ class Order extends Model
      */
     public function getPaymentDetailsAttribute()
     {
+        // Lists load the transactions together with the orders, so there is no query for every order
+        $transactions = $this->relationLoaded('transactions') ? $this->transactions : $this->transactions()->get();
+
         return [
             'payment_status' => $this->payment_status,
             'payment_status_label' => $this->payment_status_label,
@@ -358,9 +371,9 @@ class Order extends Model
             'is_fully_paid' => $this->isFullyPaid(),
             'has_refunds' => $this->hasRefunds(),
             'is_fully_refunded' => $this->isFullyRefunded(),
-            'transactions_count' => $this->transactions()->count(),
-            'completed_payments_count' => $this->completedPayments()->count(),
-            'pending_transactions_count' => $this->pendingTransactions()->count(),
+            'transactions_count' => $transactions->count(),
+            'completed_payments_count' => $transactions->where('type', 'payment')->where('status', 'completed')->count(),
+            'pending_transactions_count' => $transactions->whereIn('status', ['pending', 'processing'])->count(),
         ];
     }
 }

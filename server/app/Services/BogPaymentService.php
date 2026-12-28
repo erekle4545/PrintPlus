@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Cache;
 
 class BogPaymentService
 {
+    /** Seconds to wait for the bank */
+    private const TIMEOUT = 20;
+
     private $clientId;
     private $clientSecret;
     private $authUrl;
@@ -40,6 +43,7 @@ class BogPaymentService
             // Request new token from BOG
             $response = Http::withBasicAuth($this->clientId, $this->clientSecret)
                 ->asForm()
+                ->timeout(self::TIMEOUT)
                 ->post($this->authUrl . '/auth/realms/bog/protocol/openid-connect/token', [
                     'grant_type' => 'client_credentials',
                 ]);
@@ -66,7 +70,7 @@ class BogPaymentService
 
             return null;
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('BOG token request exception', [
                 'error' => $e->getMessage(),
             ]);
@@ -81,64 +85,45 @@ class BogPaymentService
      * @param string $method HTTP method (GET, POST, etc.)
      * @param string $endpoint API endpoint
      * @param array $data Request data
+     * @param array $headers Additional headers
      * @return array Response with success status and data
      */
-    private function makeAuthenticatedRequest(string $method, string $endpoint, array $data = []): array
+    private function makeAuthenticatedRequest(string $method, string $endpoint, array $data = [], array $headers = []): array
     {
-        $token = $this->getAccessToken();
-
-        if (!$token) {
-            return [
-                'success' => false,
-                'error' => 'Failed to obtain access token',
-            ];
-        }
-
         try {
-            $url = $this->apiUrl . $endpoint;
+            $response = null;
 
-            $response = Http::withToken($token)
-                ->withHeaders([
-                    'Content-Type' => 'application/json',
-                    'Accept' => 'application/json',
-                ])
-                ->{strtolower($method)}($url, $data);
+            // The second attempt is only for an expired token
+            foreach ([1, 2] as $attempt) {
+                $token = $this->getAccessToken();
+
+                if (!$token) {
+                    return [
+                        'success' => false,
+                        'error' => 'Failed to obtain access token',
+                    ];
+                }
+
+                $response = Http::withToken($token)
+                    ->acceptJson()
+                    ->asJson()
+                    ->withHeaders($headers)
+                    ->timeout(self::TIMEOUT)
+                    ->{strtolower($method)}($this->apiUrl . $endpoint, $data);
+
+                if ($response->status() !== 401) {
+                    break;
+                }
+
+                Cache::forget('bog_access_token');
+            }
 
             if ($response->successful()) {
                 return [
                     'success' => true,
-                    'data' => $response->json(),
+                    'data' => $response->json() ?? [],
                     'status' => $response->status(),
                 ];
-            }
-
-            // Check if token expired (401) and retry once
-            if ($response->status() === 401) {
-                Log::warning('BOG token expired, retrying...');
-
-                // Clear cached token
-                Cache::forget('bog_access_token');
-
-                // Get new token
-                $token = $this->getAccessToken();
-
-                if ($token) {
-                    // Retry request with new token
-                    $response = Http::withToken($token)
-                        ->withHeaders([
-                            'Content-Type' => 'application/json',
-                            'Accept' => 'application/json',
-                        ])
-                        ->{strtolower($method)}($url, $data);
-
-                    if ($response->successful()) {
-                        return [
-                            'success' => true,
-                            'data' => $response->json(),
-                            'status' => $response->status(),
-                        ];
-                    }
-                }
             }
 
             Log::error('BOG API request failed', [
@@ -155,7 +140,7 @@ class BogPaymentService
                 'response' => $response->json(),
             ];
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('BOG API request exception', [
                 'method' => $method,
                 'endpoint' => $endpoint,
@@ -164,7 +149,7 @@ class BogPaymentService
 
             return [
                 'success' => false,
-                'error' => 'API request error: ' . $e->getMessage(),
+                'error' => 'The bank is not available',
             ];
         }
     }
@@ -175,8 +160,10 @@ class BogPaymentService
      * @param int $orderId Order ID
      * @param float $amount Payment amount in GEL
      * @param string $description Payment description
-     * @param string $returnUrl Callback URL after payment
+     * @param string $callBackUrl Where the bank reports the result
+     * @param string $returnUrl Page to which the customer returns after payment
      * @param string $locale Language (ka, en, ru)
+     * @param array $returnParams Added to the address of the return page
      * @return array Payment initialization result
      */
     public function initializePayment(
@@ -185,7 +172,8 @@ class BogPaymentService
         string $description,
         string $callBackUrl,
         string $returnUrl,
-        string $locale = 'ka'
+        string $locale = 'ka',
+        array $returnParams = []
     ): array
     {
         $payload = [
@@ -204,30 +192,37 @@ class BogPaymentService
                 ]
             ],
             'redirect_urls' => [
-                'success' => $returnUrl . '?status=success',
-                'fail' => $returnUrl . '?status=failed',
+                'success' => $returnUrl . '?' . http_build_query(['status' => 'success'] + $returnParams),
+                'fail' => $returnUrl . '?' . http_build_query(['status' => 'failed'] + $returnParams),
             ],
             'show_shop_name' => true,
             'locale' => $locale,
         ];
 
-        $result = $this->makeAuthenticatedRequest('POST', '/payments/v1/ecommerce/orders', $payload);
+        // The bank's page is in Georgian or in English
+        $result = $this->makeAuthenticatedRequest('POST', '/payments/v1/ecommerce/orders', $payload, [
+            'Accept-Language' => $locale === 'ka' ? 'ka' : 'en',
+        ]);
 
-        if ($result['success']) {
-            $data = $result['data'];
+        if (!$result['success']) {
+            return $result;
+        }
 
-//            Log::info('BOG payment successful', [$data]);
+        $data = $result['data'];
+
+        if (empty($data['id']) || empty($data['_links']['redirect']['href'])) {
             return [
-                'success' => true,
-                'payment_url' => $data['_links']['redirect']['href'] ?? null, // Payment page URL
-                'payment_id' => $data['id'] ?? null, // BOG order ID
+                'success' => false,
+                'error' => 'The bank did not return a payment page',
                 'data' => $data,
             ];
         }
 
         return [
-            'success' => false,
-            'error' => $result['error'] ?? 'Payment initialization failed',
+            'success' => true,
+            'payment_url' => $data['_links']['redirect']['href'], // Payment page URL
+            'payment_id' => $data['id'], // BOG order ID
+            'data' => $data,
         ];
     }
 
@@ -239,22 +234,17 @@ class BogPaymentService
      */
     public function checkPaymentStatus(string $orderId): array
     {
-        $result = $this->makeAuthenticatedRequest('GET', "/payments/v1/receipt/orders/{$orderId}");
+        $result = $this->makeAuthenticatedRequest('GET', "/payments/v1/receipt/{$orderId}");
 
         if ($result['success']) {
             $data = $result['data'];
 
-            // Map BOG status to our status
+            // "refunded" and other later statuses do not change the payment itself
             $statusMap = [
-                'created'   => 'pending',
-                'pending'   => 'processing',
                 'completed' => 'success',
                 'rejected'  => 'failed',
-                'cancelled' => 'cancelled',
-                'refunded'  => 'refunded',
             ];
 
-            // ✅ სწორი გზა
             $bogStatus = strtolower($data['order_status']['key'] ?? 'unknown');
             $mappedStatus = $statusMap[$bogStatus] ?? 'pending';
 
@@ -271,38 +261,6 @@ class BogPaymentService
             'error' => $result['error'] ?? 'Failed to check payment status',
         ];
     }
-//    public function checkPaymentStatus(string $orderId): array
-//    {
-//        $result = $this->makeAuthenticatedRequest('GET', "/payments/v1/receipt/orders/{$orderId}");
-//
-//        if ($result['success']) {
-//            $data = $result['data'];
-//
-//            // Map BOG status to our status
-//            $statusMap = [
-//                'CREATED' => 'pending',
-//                'PENDING' => 'processing',
-//                'COMPLETED' => 'success',
-//                'REJECTED' => 'failed',
-//                'CANCELLED' => 'cancelled',
-//            ];
-//
-//            $bogStatus = $data['status'] ?? 'UNKNOWN';
-//            $mappedStatus = $statusMap[$bogStatus] ?? 'pending';
-//
-//            return [
-//                'success' => true,
-//                'status' => $mappedStatus,
-//                'bog_status' => $bogStatus,
-//                'data' => $data,
-//            ];
-//        }
-//
-//        return [
-//            'success' => false,
-//            'error' => $result['error'] ?? 'Failed to check payment status',
-//        ];
-//    }
 
     /**
      * Refund payment (full or partial)
@@ -327,7 +285,7 @@ class BogPaymentService
 
             return [
                 'success' => true,
-                'refund_id' => $data['refund_id'] ?? $data['id'] ?? null,
+                'refund_id' => $data['action_id'] ?? $data['refund_id'] ?? $data['id'] ?? null,
                 'data' => $data,
             ];
         }
@@ -398,24 +356,5 @@ class BogPaymentService
             'success' => false,
             'error' => $result['error'] ?? 'Payment cancellation failed',
         ];
-    }
-
-    /**
-     * Validate webhook signature from BOG
-     * BOG sends webhooks for payment status updates
-     *
-     * @param array $payload Webhook payload
-     * @param string $signature Signature from header
-     * @return bool Whether signature is valid
-     */
-    public function validateWebhookSignature(array $payload, string $signature): bool
-    {
-        // BOG webhook validation logic
-        // This depends on BOG's specific implementation
-        // Usually involves HMAC verification
-
-        $calculatedSignature = hash_hmac('sha256', json_encode($payload), $this->clientSecret);
-
-        return hash_equals($calculatedSignature, $signature);
     }
 }

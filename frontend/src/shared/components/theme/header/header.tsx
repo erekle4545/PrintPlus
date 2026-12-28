@@ -94,7 +94,7 @@ export default function Header() {
                                 <SearchIcon className="top-menu-icon"/>
                             </button>
 
-                            <HeaderAccount onLoginOpen={() => setMenuOpen(false)} />
+                            <HeaderAccount />
 
                             <HoverPanel
                                 label={t('cart')}

@@ -7,17 +7,20 @@ use App\Models\Core\Order;
 use App\Models\Core\Transactions;
 
 use App\Services\BogPaymentService;
+use App\Services\OrderPaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 
 class PaymentController extends Controller
 {
-    private $bogPayment;
+    private BogPaymentService $bogPayment;
+    private OrderPaymentService $orderPayment;
 
-    public function __construct(BogPaymentService $bogPayment)
+    public function __construct(BogPaymentService $bogPayment, OrderPaymentService $orderPayment)
     {
         $this->bogPayment = $bogPayment;
+        $this->orderPayment = $orderPayment;
     }
 
     /**
@@ -29,7 +32,6 @@ class PaymentController extends Controller
      */
     public function initializePayment(Request $request)
     {
-        // Validate incoming request
         $request->validate([
             'order_id' => 'required|exists:orders,id',
             'language' => 'nullable|in:ka,en,ru',
@@ -37,94 +39,51 @@ class PaymentController extends Controller
 
         $order = Order::findOrFail($request->order_id);
 
-        // Check if order is already paid
-        if ($order->isFullyPaid()) {
+        if (!$this->canAccess($request, $order)) {
+            return $this->accessDenied();
+        }
+
+        // An earlier attempt can be paid already, although the bank's callback has not arrived yet
+        foreach ($order->payments()->pending()->whereNotNull('gateway_transaction_id')->get() as $attempt) {
+            $this->orderPayment->sync($attempt);
+        }
+        $order->refresh();
+
+        if ($order->status === 'cancelled' || !in_array($order->payment_status, ['pending', 'failed'], true)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Order already paid',
+                'message' => 'Order cannot be paid',
             ], 400);
         }
 
-        // Check authorization
-        $user = $request->user();
-        if ($user && $order->user_id && $order->user_id !== $user->id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized access to order',
-            ], 403);
-        }
+        $language = $request->input('language') ?? 'ka';
 
-        DB::beginTransaction();
-        try {
-            // Create transaction record
-            $transaction = Transactions::create([
-                'order_id' => $order->id,
-                'payment_gateway' => 'bog',
-                'type' => 'payment',
-                'status' => 'pending',
-                'amount' => $order->total,
-                'currency' => 'GEL',
-                'description' => "Payment for Order #{$order->order_number}",
-                'customer_ip' => $request->ip(),
-                'initiated_at' => now(),
-            ]);
+        $transaction = Transactions::create([
+            'order_id' => $order->id,
+            'payment_gateway' => 'bog',
+            'type' => 'payment',
+            'status' => 'pending',
+            'amount' => $order->total,
+            'currency' => 'GEL',
+            'description' => "Payment for Order #{$order->order_number}",
+            'customer_ip' => $request->ip(),
+        ]);
 
-            // Build callback URL
-            $callBackUrl = config('services.bog.callback_url');
-            $returnUrl = config('services.bog.return_url');
-            // Initialize payment in BOG system
-            $result = $this->bogPayment->initializePayment(
-                $order->id,
-                $order->total,
-                "Order #{$order->order_number} - " . config('app.name'),
-                $callBackUrl,
-                $returnUrl,
-                $request->input('language', 'ka')
-            );
+        $returnUrl = $this->returnUrl($language);
 
+        $result = $this->bogPayment->initializePayment(
+            $order->id,
+            (float) $order->total,
+            "Order #{$order->order_number} - " . config('app.name'),
+            config('services.bog.callback_url'),
+            $returnUrl,
+            $language,
+            ['order' => $order->order_number, 'transaction' => $transaction->transaction_id]
+        );
 
-            if ($result['success']) {
-
-                // Update transaction with BOG payment ID
-                $transaction->update([
-                    'gateway_transaction_id' => $result['payment_id'],
-                    'status' => 'processing',
-                    'request_data' => [
-                        'language' => $request->input('language', 'ka'),
-                        'return_url' => $returnUrl,
-                    ],
-                    'response_data' => $result,
-                ]);
-
-                // Update order payment method
-                $order->update([
-                    'payment_method' => 'bog_card',
-                ]);
-
-                DB::commit();
-
-//                Log::info('Payment initialized', [
-//                    'transaction_id' => $transaction->transaction_id,
-//                    'order_id' => $order->id,
-//                    'payment_id' => $result['payment_id'],
-//                ]);
-
-                return response()->json([
-                    'success' => true,
-                    'payment_url' => $result['payment_url'],
-                    'transaction_id' => $transaction->transaction_id,
-                    'gateway_transaction_id' => $result['payment_id'],
-                    'order_id' => $order->id,
-                ]);
-            }
-
-            // Payment initialization failed
-            $transaction->markAsFailed(
-                $result['error'] ?? 'Payment initialization failed',
-                $result
-            );
-
-            DB::commit();
+        if (!$result['success']) {
+            $transaction->markAsFailed($result['error'], $result);
+            $order->updatePaymentSummary();
 
             Log::error('Payment initialization failed', [
                 'transaction_id' => $transaction->transaction_id,
@@ -134,59 +93,56 @@ class PaymentController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => $result['error'],
+                'message' => 'Payment initialization failed',
             ], 400);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            Log::error('Payment initialization exception', [
-                'error' => $e->getMessage(),
-                'order_id' => $order->id,
-            ]);
-
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred during payment initialization',
-            ], 500);
         }
+
+        $transaction->update([
+            'gateway_transaction_id' => $result['payment_id'],
+            'status' => 'processing',
+            'request_data' => [
+                'language' => $language,
+                'return_url' => $returnUrl,
+            ],
+            'response_data' => $result,
+        ]);
+
+        // The order can be made with another method and paid by card later
+        $order->update(['payment_method' => 'card']);
+        $order->updatePaymentSummary();
+
+        return response()->json([
+            'success' => true,
+            'payment_url' => $result['payment_url'],
+            'transaction_id' => $transaction->transaction_id,
+            'gateway_transaction_id' => $result['payment_id'],
+            'order_id' => $order->id,
+        ]);
     }
 
     /**
-     * Handle callback from BOG after payment attempt
+     * Callback of the bank: "something has changed in this payment".
+     * Anybody can send such a request, so nothing in it is trusted except the payment id;
+     * the status itself is asked from the bank.
      *
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function callback(Request $request)
     {
+        $paymentId = $request->input('body.order_id');
 
-        // BOG sends data in a nested structure
-        $body = $request->input('body');
-
-        if (!$body) {
-            Log::error('Invalid BOG callback - missing body', ['request' => $request->all()]);
+        if (!is_string($paymentId) || $paymentId === '') {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid callback structure',
             ], 400);
         }
 
-        $paymentId = $body['order_id']; // BOG's internal order_id
-        $externalOrderId = $body['external_order_id']; // Your order ID
-        $orderStatus = $body['order_status']['key']; // 'completed', 'rejected', 'pending', etc.
-        $paymentDetail = $body['payment_detail'];
-
-        // Find transaction by gateway payment ID or external order ID
-        $transaction = Transactions::where('gateway_transaction_id', $paymentId)
-            ->orWhere('order_id', $externalOrderId)
-            ->first();
+        $transaction = Transactions::payments()->byGatewayTransactionId($paymentId)->first();
 
         if (!$transaction) {
-            Log::error('Transaction not found for BOG callback', [
-                'bog_order_id' => $paymentId,
-                'external_order_id' => $externalOrderId,
-            ]);
+            Log::warning('Transaction not found for BOG callback', ['bog_order_id' => $paymentId]);
 
             return response()->json([
                 'success' => false,
@@ -194,224 +150,21 @@ class PaymentController extends Controller
             ], 404);
         }
 
-        $order = $transaction->order;
+        $result = $this->orderPayment->sync($transaction);
 
-        DB::beginTransaction();
-        try {
-            // Update transaction with full callback data
-            $transaction->update([
-                'callback_data' => $request->all(),
-                'gateway_transaction_id' => $paymentId, // Ensure it's set
-            ]);
-
-            if ($orderStatus === 'completed') {
-                // Payment successful
-                $transaction->markAsCompleted([
-                    'transaction_id' => $paymentDetail['pg_trx_id'] ?? null,
-                    'auth_code' => $paymentDetail['auth_code'] ?? null,
-                    'card_type' => $paymentDetail['card_type'] ?? null,
-                    'transfer_method' => $paymentDetail['transfer_method']['key'] ?? null,
-                ]);
-
-                // Update order payment summary
-                $order->updatePaymentSummary();
-
-                // Update order status to processing if it's pending
-                if ($order->status === 'pending') {
-                    $order->update(['status' => 'processing']);
-                }
-
-                Log::info('BOG Payment completed successfully', [
-                    'transaction_id' => $transaction->transaction_id,
-                    'order_id' => $order->id,
-                    'amount' => $transaction->amount,
-                    'pg_trx_id' => $paymentDetail['pg_trx_id'] ?? null,
-                ]);
-
-                DB::commit();
-
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Payment processed successfully',
-                ]);
-
-            } elseif ($orderStatus === 'rejected') {
-                // Payment rejected
-                $rejectReason = $body['reject_reason'] ?? 'Payment rejected';
-                $errorCode = $paymentDetail['code'] ?? null;
-                $errorDescription = $paymentDetail['code_description'] ?? null;
-
-                $errorMessage = $errorDescription
-                    ? "{$rejectReason} (Code: {$errorCode} - {$errorDescription})"
-                    : $rejectReason;
-
-                $transaction->markAsFailed($errorMessage, [
-                    'reject_reason' => $rejectReason,
-                    'error_code' => $errorCode,
-                    'error_description' => $errorDescription,
-                    'card_type' => $paymentDetail['card_type'] ?? null,
-                    'pg_trx_id' => $paymentDetail['pg_trx_id'] ?? null,
-                ]);
-
-                $order->update(['payment_status' => 'failed']);
-
-//                Log::warning('BOG Payment rejected', [
-//                    'transaction_id' => $transaction->transaction_id,
-//                    'order_id' => $order->id,
-//                    'reason' => $rejectReason,
-//                    'error_code' => $errorCode,
-//                ]);
-
-                DB::commit();
-
-                return response()->json([
-                    'success' => false,
-                    'message' => $errorMessage,
-                ]);
-
-            } else {
-                // Other statuses (pending, cancelled, etc.)
-                $transaction->update([
-                    'status' => $orderStatus,
-                ]);
-
-//                Log::info('BOG Payment status updated', [
-//                    'transaction_id' => $transaction->transaction_id,
-//                    'status' => $orderStatus,
-//                ]);
-
-                DB::commit();
-
-                return response()->json([
-                    'success' => true,
-                    'message' => "Payment status: {$orderStatus}",
-                ]);
-            }
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            Log::error('Error processing BOG callback', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-                'transaction_id' => $transaction->transaction_id ?? null,
-                'bog_order_id' => $paymentId,
+        if (!$result['success']) {
+            Log::error('BOG callback received, but the payment status could not be checked', [
+                'transaction_id' => $transaction->transaction_id,
+                'error' => $result['error'],
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Error processing callback',
-            ], 500);
-        }
-    }
-
-    /**
-     * Handle webhook from BOG
-     * BOG sends webhooks for real-time payment status updates
-     *
-     * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function webhook(Request $request)
-    {
-        // Get signature from header
-        $signature = $request->header('X-BOG-Signature');
-
-        if (!$signature) {
-            Log::warning('BOG webhook received without signature');
-            return response()->json(['error' => 'Missing signature'], 400);
+                'message' => 'Payment status is not available',
+            ], 503);
         }
 
-        // Validate signature
-        if (!$this->bogPayment->validateWebhookSignature($request->all(), $signature)) {
-            Log::warning('Invalid BOG webhook signature', [
-                'data' => $request->all(),
-                'signature' => $signature,
-            ]);
-            return response()->json(['error' => 'Invalid signature'], 403);
-        }
-
-        $orderId = $request->input('external_order_id'); // Our order ID
-        $bogOrderId = $request->input('order_id'); // BOG order ID
-        $status = $request->input('status');
-
-        Log::info('BOG webhook received', [
-            'order_id' => $orderId,
-            'bog_order_id' => $bogOrderId,
-            'status' => $status,
-        ]);
-
-        // Find transaction
-        $transaction = Transactions::where('order_id', $orderId)
-            ->where('gateway_transaction_id', $bogOrderId)
-            ->first();
-
-        if (!$transaction) {
-            Log::error('Transaction not found for BOG webhook', [
-                'order_id' => $orderId,
-                'bog_order_id' => $bogOrderId,
-            ]);
-            return response()->json(['error' => 'Transaction not found'], 404);
-        }
-
-        DB::beginTransaction();
-        try {
-            // Update transaction based on webhook status
-            switch ($status) {
-                case 'COMPLETED':
-                    if (!$transaction->isCompleted()) {
-                        $transaction->markAsCompleted($request->all());
-                        $transaction->order->updatePaymentSummary();
-
-                        if ($transaction->order->status === 'pending') {
-                            $transaction->order->update(['status' => 'processing']);
-                        }
-
-                        Log::info('Payment completed via webhook', [
-                            'transaction_id' => $transaction->transaction_id,
-                        ]);
-                    }
-                    break;
-
-                case 'REJECTED':
-                    if (!$transaction->hasFailed()) {
-                        $transaction->markAsFailed(
-                            $request->input('reject_reason', 'Payment rejected'),
-                            $request->all()
-                        );
-
-                        Log::warning('Payment rejected via webhook', [
-                            'transaction_id' => $transaction->transaction_id,
-                            'reason' => $request->input('reject_reason'),
-                        ]);
-                    }
-                    break;
-
-                case 'CANCELLED':
-                    if (!$transaction->hasFailed()) {
-                        $transaction->markAsCancelled();
-
-                        Log::info('Payment cancelled via webhook', [
-                            'transaction_id' => $transaction->transaction_id,
-                        ]);
-                    }
-                    break;
-            }
-
-            DB::commit();
-
-            return response()->json(['success' => true], 200);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            Log::error('Error processing BOG webhook', [
-                'error' => $e->getMessage(),
-                'transaction_id' => $transaction->transaction_id ?? null,
-            ]);
-
-            return response()->json(['error' => 'Processing error'], 500);
-        }
+        return response()->json(['success' => true]);
     }
 
     /**
@@ -427,15 +180,9 @@ class PaymentController extends Controller
         ]);
 
         $transaction = Transactions::byTransactionId($request->transaction_id)->firstOrFail();
-        $order = $transaction->order;
 
-        // Check authorization
-        $user = $request->user();
-        if ($user && $order->user_id && $order->user_id !== $user->id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized access',
-            ], 403);
+        if (!$this->canAccess($request, $transaction->order)) {
+            return $this->accessDenied();
         }
 
         if (!$transaction->gateway_transaction_id) {
@@ -445,53 +192,33 @@ class PaymentController extends Controller
             ], 400);
         }
 
-        // Query BOG for current payment status
-        $result = $this->bogPayment->checkPaymentStatus($transaction->gateway_transaction_id);
+        $result = $this->orderPayment->sync($transaction);
 
-        if ($result['success']) {
-            DB::beginTransaction();
-            try {
-                // Update transaction if status changed
-                if ($result['status'] === 'success' && !$transaction->isCompleted()) {
-                    $transaction->markAsCompleted($result['data']);
-                    $order->updatePaymentSummary();
-
-                    if ($order->status === 'pending') {
-                        $order->update(['status' => 'processing']);
-                    }
-                }
-
-                DB::commit();
-
-                return response()->json([
-                    'success' => true,
-                    'transaction' => [
-                        'id' => $transaction->transaction_id,
-                        'status' => $transaction->status,
-                        'amount' => $transaction->amount,
-                        'completed_at' => $transaction->completed_at,
-                    ],
-                    'order' => [
-                        'id' => $order->id,
-                        'payment_status' => $order->payment_status,
-                        'paid_amount' => $order->paid_amount,
-                    ],
-                ]);
-
-            } catch (\Exception $e) {
-                DB::rollBack();
-
-                Log::error('Error updating transaction status', [
-                    'transaction_id' => $transaction->transaction_id,
-                    'error' => $e->getMessage(),
-                ]);
-            }
+        if (!$result['success']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to check payment status',
+            ], 400);
         }
 
+        $transaction->refresh();
+        $order = $transaction->order()->first();
+
         return response()->json([
-            'success' => false,
-            'message' => $result['error'] ?? 'Failed to check payment status',
-        ], 400);
+            'success' => true,
+            'transaction' => [
+                'id' => $transaction->transaction_id,
+                'status' => $transaction->status,
+                'amount' => $transaction->amount,
+                'completed_at' => $transaction->completed_at,
+            ],
+            'order' => [
+                'id' => $order->id,
+                'order_number' => $order->order_number,
+                'payment_status' => $order->payment_status,
+                'paid_amount' => $order->paid_amount,
+            ],
+        ]);
     }
 
     /**
@@ -509,109 +236,77 @@ class PaymentController extends Controller
             'reason' => 'nullable|string|max:500',
         ]);
 
-        $paymentTransaction = Transactions::byTransactionId($request->transaction_id)
-            ->payments()
-            ->firstOrFail();
+        // The refund is written down before the bank is asked: a second click finds it and cannot return the money twice
+        [$payment, $refund, $error] = DB::transaction(function () use ($request) {
+            $payment = Transactions::byTransactionId($request->transaction_id)->payments()->lockForUpdate()->firstOrFail();
+            $available = $payment->getAvailableRefundAmount();
+            $amount = round((float) ($request->input('amount') ?? $available), 2);
 
-        // Check if transaction can be refunded
-        if (!$paymentTransaction->canBeRefunded()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Transaction cannot be refunded',
-            ], 400);
-        }
-
-        $refundAmount = $request->input('amount', $paymentTransaction->getAvailableRefundAmount());
-
-        // Validate refund amount
-        if ($refundAmount > $paymentTransaction->getAvailableRefundAmount()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Refund amount exceeds available amount',
-                'available_amount' => $paymentTransaction->getAvailableRefundAmount(),
-            ], 400);
-        }
-
-        DB::beginTransaction();
-        try {
-            // Create refund transaction record
-            $refundTransaction = Transactions::create([
-                'order_id' => $paymentTransaction->order_id,
-                'payment_gateway' => $paymentTransaction->payment_gateway,
-                'parent_transaction_id' => $paymentTransaction->id,
-                'type' => 'refund',
-                'status' => 'pending',
-                'amount' => $refundAmount,
-                'currency' => $paymentTransaction->currency,
-                'description' => $request->input('reason', 'Refund for transaction ' . $paymentTransaction->transaction_id),
-                'customer_ip' => $request->ip(),
-                'initiated_at' => now(),
-            ]);
-
-            // Process refund through BOG
-            $result = $this->bogPayment->refundPayment(
-                $paymentTransaction->gateway_transaction_id,
-                $refundAmount
-            );
-
-            if ($result['success']) {
-                // Update refund transaction
-                $refundTransaction->update([
-                    'gateway_transaction_id' => $result['refund_id'],
-                    'status' => 'completed',
-                    'completed_at' => now(),
-                    'refunded_at' => now(),
-                    'response_data' => $result['data'],
-                ]);
-
-                // Update order payment summary
-                $paymentTransaction->order->updatePaymentSummary();
-
-                DB::commit();
-
-                Log::info('Refund processed', [
-                    'refund_transaction_id' => $refundTransaction->transaction_id,
-                    'payment_transaction_id' => $paymentTransaction->transaction_id,
-                    'amount' => $refundAmount,
-                ]);
-
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Refund processed successfully',
-                    'refund_transaction' => [
-                        'id' => $refundTransaction->transaction_id,
-                        'amount' => $refundTransaction->amount,
-                        'status' => $refundTransaction->status,
-                    ],
-                ]);
+            if ($available <= 0) {
+                return [$payment, null, ['message' => 'Transaction cannot be refunded']];
             }
 
-            // Refund failed
-            $refundTransaction->markAsFailed(
-                $result['error'] ?? 'Refund failed',
-                $result
-            );
+            if ($amount > $available) {
+                return [$payment, null, [
+                    'message' => 'Refund amount exceeds available amount',
+                    'available_amount' => $available,
+                ]];
+            }
 
-            DB::commit();
-
-            return response()->json([
-                'success' => false,
-                'message' => $result['error'] ?? 'Refund failed',
-            ], 400);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            Log::error('Refund exception', [
-                'transaction_id' => $paymentTransaction->transaction_id,
-                'error' => $e->getMessage(),
+            $refund = Transactions::create([
+                'order_id' => $payment->order_id,
+                'payment_gateway' => $payment->payment_gateway,
+                'parent_transaction_id' => $payment->id,
+                'type' => 'refund',
+                'status' => 'pending',
+                'amount' => $amount,
+                'currency' => $payment->currency,
+                'description' => $request->input('reason') ?? 'Refund for transaction ' . $payment->transaction_id,
+                'customer_ip' => $request->ip(),
             ]);
 
+            return [$payment, $refund, null];
+        });
+
+        if ($error) {
+            return response()->json(['success' => false] + $error, 400);
+        }
+
+        $result = $this->bogPayment->refundPayment($payment->gateway_transaction_id, (float) $refund->amount);
+
+        if (!$result['success']) {
+            $refund->markAsFailed($result['error'], $result);
+
             return response()->json([
                 'success' => false,
-                'message' => 'An error occurred during refund',
-            ], 500);
+                'message' => $result['error'],
+            ], 400);
         }
+
+        $refund->update([
+            'gateway_transaction_id' => $result['refund_id'],
+            'status' => 'completed',
+            'completed_at' => now(),
+            'refunded_at' => now(),
+            'response_data' => $result['data'],
+        ]);
+        $payment->order->updatePaymentSummary();
+
+        Log::info('Refund processed', [
+            'refund_transaction_id' => $refund->transaction_id,
+            'payment_transaction_id' => $payment->transaction_id,
+            'amount' => $refund->amount,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Refund processed successfully',
+            'refund_transaction' => [
+                'id' => $refund->transaction_id,
+                'amount' => $refund->amount,
+                'status' => $refund->status,
+            ],
+        ]);
     }
 
     /**
@@ -626,13 +321,8 @@ class PaymentController extends Controller
             ->byTransactionId($transactionId)
             ->firstOrFail();
 
-        // Check authorization
-        $user = request()->user();
-        if ($user && $transaction->order->user_id && $transaction->order->user_id !== $user->id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized access',
-            ], 403);
+        if (!$this->canAccess(request(), $transaction->order)) {
+            return $this->accessDenied();
         }
 
         return response()->json([
@@ -685,13 +375,8 @@ class PaymentController extends Controller
 
         $order = Order::with('transactions')->findOrFail($request->order_id);
 
-        // Check authorization
-        $user = $request->user();
-        if ($user && $order->user_id && $order->user_id !== $user->id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized access',
-            ], 403);
+        if (!$this->canAccess(request(), $order)) {
+            return $this->accessDenied();
         }
 
         return response()->json([
@@ -714,5 +399,31 @@ class PaymentController extends Controller
                 'pending_transactions' => $order->pendingTransactions()->count(),
             ],
         ]);
+    }
+
+    /**
+     * An order belongs to its customer; the admin panel works with all of them
+     */
+    private function canAccess(Request $request, Order $order): bool
+    {
+        $user = $request->user();
+
+        return $user && ($order->user_id === $user->id || $user->hasRole('super_admin'));
+    }
+
+    private function accessDenied()
+    {
+        return response()->json([
+            'success' => false,
+            'message' => 'Unauthorized access',
+        ], 403);
+    }
+
+    /**
+     * The page to which the bank sends the customer back, in the language of the site
+     */
+    private function returnUrl(string $language): string
+    {
+        return preg_replace('#/ka/order/payment$#', "/{$language}/order/payment", config('services.bog.return_url'));
     }
 }

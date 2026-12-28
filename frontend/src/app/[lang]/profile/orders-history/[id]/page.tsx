@@ -6,6 +6,9 @@ import styles from "../../Profile.module.css";
 import { FileText } from "lucide-react";
 import { axiosInstance } from "@/shared/hooks/useHttp";
 import { useLanguage } from "@/context/LanguageContext";
+import PayOrderButton from "@/shared/components/order/PayOrderButton";
+import { isPayableByCard } from "@/shared/utils/payment";
+import { getImageUrl } from "@/shared/utils/imageHelper";
 import CustomLoader from "@/shared/components/ui/loader/customLoader";
 
 interface OrderItem {
@@ -25,14 +28,9 @@ interface OrderItem {
 
 interface Cover {
     id: number;
-    files_id: number;
-    cover_type: string;
-    file?: {
-        id: number;
-        name: string;
-        path: string;
-        mime_type: string;
-    };
+    name: string;
+    path: string;
+    quantity: number;
 }
 
 interface Order {
@@ -161,6 +159,12 @@ export default function OrderDetailPage() {
             </span>
             </div>
 
+            {isPayableByCard(order) && (
+                <div className="mb-3">
+                    <PayOrderButton orderId={order.id} retry={order.payment_status === 'failed'} />
+                </div>
+            )}
+
             {/* Customer Info */}
             <div className={styles.detailBox}>
                 <h6 className="title_font fw-bold mb-3">
@@ -217,7 +221,7 @@ export default function OrderDetailPage() {
                         {item.materials && (
                             <p className="text_font mb-1">
                                 <strong>{t("orders.item.materials")}:</strong>{" "}
-                                {JSON.stringify(item.materials)}
+                                {[item.materials].flat().join(', ')}
                             </p>
                         )}
                         {/*{item.custom_dimensions && (*/}
@@ -244,10 +248,10 @@ export default function OrderDetailPage() {
                                     {item.covers.map((cover) => (
                                         <li key={cover.id}>
                                             <FileText size={16} />
-                                            {cover.file?.name || `File #${cover.files_id}`}
-                                            {cover.file?.path && (
-
-                                                <a  href={`${process.env.NEXT_PUBLIC_API_BASE_URL}${cover.file.path}`}
+                                            {cover.name} (x{cover.quantity})
+                                            {cover.path && (
+                                                <a
+                                                    href={getImageUrl(cover.path)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="ms-2 text-primary"

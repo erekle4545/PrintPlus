@@ -16,7 +16,7 @@ const CLOSE_DELAY = 300;
 
 /**
  * A header icon with a panel under it. A mouse opens it on hover, a finger or the keyboard with a press;
- * it stays open until the mouse goes away, a press outside, Escape or another page.
+ * it stays open until the mouse goes away (not while a field in it is being filled in), a press outside, Escape or another page.
  */
 export default function HoverPanel({ label, icon, panelClassName = '', children }: HoverPanelProps) {
     const { t } = useLanguage();
@@ -38,6 +38,8 @@ export default function HoverPanel({ label, icon, panelClassName = '', children 
 
         const isInside = (event: Event) => wrapperRef.current?.contains(event.target as Node);
         const closeLater = () => {
+            // Somebody is filling in the form: the mouse may be anywhere, e.g. on the browser's list of saved passwords
+            if (document.activeElement instanceof HTMLInputElement && wrapperRef.current?.contains(document.activeElement)) return;
             timerRef.current ??= setTimeout(close, CLOSE_DELAY);
         };
 

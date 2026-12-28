@@ -3,7 +3,6 @@
 namespace App\Models\Core;
 
 use App\Helpers\Core\Multitenant;
-use App\Models\Order;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,6 +20,7 @@ class OrderItem extends Model
         'size',
         'extras',
         'materials',
+        'print_type',
         'custom_dimensions',
         'uploaded_file',
     ];

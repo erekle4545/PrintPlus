@@ -46,7 +46,6 @@ export default function OrdersHistory() {
     const [currentPage, setCurrentPage] = useState(1);
     const [loading, setLoading] = useState(true);
 
-    console.log(orders)
     useEffect(() => {
         fetchOrders(currentPage);
     }, [currentPage]);
@@ -76,17 +75,6 @@ export default function OrdersHistory() {
     const formatDate = (dateString: string) => {
         const date = new Date(dateString);
         return date.toLocaleDateString("ka-GE");
-    };
-
-    const getStatusText = (status: string) => {
-        const statusMap: Record<string, string> = {
-            pending: t("orders.status.pending"),
-            processing: t("orders.status.processing"),
-            shipped: t("orders.status.shipped"),
-            delivered: t("orders.status.delivered"),
-            cancelled: t("orders.status.cancelled"),
-        };
-        return statusMap[status] || status;
     };
 
     if (loading) {

@@ -10,6 +10,8 @@ import { useLanguage } from "@/context/LanguageContext";
 import { toast } from "react-toastify";
 import styles from "./OrderSuccess.module.css";
 import Button from "@/shared/components/ui/button/Button";
+import PayOrderButton from "@/shared/components/order/PayOrderButton";
+import { isPayableByCard } from "@/shared/utils/payment";
 
 interface OrderItem {
     name: string;
@@ -21,6 +23,7 @@ interface OrderItem {
 
 
 interface OrderDetails {
+    id: number;
     order_number: string;
     status: string;
     name: string;
@@ -49,7 +52,7 @@ export default function OrderSuccessContent() {
     useEffect(() => {
         if (!orderNumber) {
             toast.error(t('order.error.no.number'));
-            // router.push("/");
+            router.push("/profile/orders-history");
             return;
         }
 
@@ -80,6 +83,8 @@ export default function OrderSuccessContent() {
             pending: { label: t('order.payment.pending'), className: 'bg-warning' },
             paid: { label: t('order.payment.paid'), className: 'bg-success' },
             failed: { label: t('order.payment.failed'), className: 'bg-danger' },
+            partially_refunded: { label: t('partially_refunded'), className: 'bg-info' },
+            refunded: { label: t('refunded'), className: 'bg-secondary' },
         };
 
         const config = statusConfig[status] || statusConfig.pending;
@@ -181,15 +186,12 @@ export default function OrderSuccessContent() {
                             {order.payment_status === 'failed' && (
                                 <div className="alert alert-danger mb-0">
                                     ❌ {t('order.payment.card.failed')}
-                                    <div className="mt-2">
-                                        <Button
-                                            size="sm"
-                                            variant="my-btn-blue"
-                                            onClick={() => {/* Retry payment logic */}}
-                                        >
-                                            {t('order.payment.retry')}
-                                        </Button>
-                                    </div>
+                                </div>
+                            )}
+
+                            {isPayableByCard(order) && (
+                                <div className="mt-3">
+                                    <PayOrderButton orderId={order.id} retry={order.payment_status === 'failed'} />
                                 </div>
                             )}
                         </div>

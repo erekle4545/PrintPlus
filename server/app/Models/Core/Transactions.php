@@ -160,12 +160,12 @@ class Transactions extends Model
     }
 
     /**
-     * Get total refunded amount for this transaction
+     * Get total refunded amount for this transaction, together with the refunds the bank is working on
      */
     public function getTotalRefundedAmount(): float
     {
         return $this->refunds()
-            ->where('status', 'completed')
+            ->whereIn('status', ['pending', 'processing', 'completed'])
             ->sum('amount');
     }
 
@@ -191,7 +191,7 @@ class Transactions extends Model
             return 0;
         }
 
-        return $this->amount - $this->getTotalRefundedAmount();
+        return round($this->amount - $this->getTotalRefundedAmount(), 2);
     }
 
     /**

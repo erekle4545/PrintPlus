@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/shared/hooks/useCart";
 import { axiosInstance } from "@/shared/hooks/useHttp";
+import { openPaymentPage } from "@/shared/utils/payment";
 import { toast } from "react-toastify";
 import { GoogleMap, LoadScript, Marker } from '@react-google-maps/api';
 import styles from "../../[lang]/profile/Profile.module.css";
@@ -49,7 +50,7 @@ interface PaymentMethod {
 
 export default function CheckoutForm() {
     const router = useRouter();
-    const { items, total, clearCart, loading: cartLoading,refreshCart } = useCart();
+    const { items, total, loading: cartLoading, refreshCart } = useCart();
     const {t, currentLanguage} = useLanguage();
 
     // Form State
@@ -299,9 +300,7 @@ export default function CheckoutForm() {
         setLoading(true);
 
         try {
-            // განაახლე cart submit-მდე რომ ახალი id-ები იყოს
-            await refreshCart();
-            // Get cart IDs from items
+            // Get cart IDs from items; the server refuses the order when the cart is not the one shown here
             const cartIds = items.map(item => item.id);
 
             // Create order
@@ -323,41 +322,25 @@ export default function CheckoutForm() {
                 const orderData = response.data.data;
                 setRedirecting(isCardPayment());
 
-                // Clear cart
-                await clearCart();
+                // The server has moved the products from the cart to the order
+                await refreshCart();
 
-                // Check if card payment
                 if (isCardPayment()) {
-                    // Initialize BOG payment
-                    try {
-                        const paymentResponse = await axiosInstance.post('/payments/initialize', {
-                            order_id: orderData.id,
-                            language: currentLanguage?.code || 'ka',
-                        });
-
-                        if (paymentResponse.data.success && paymentResponse.data.payment_url) {
-                            // Redirect to BOG payment page
-                            toast.success(t('checkout.order.success'));
-                            window.location.href = paymentResponse.data.payment_url;
-                            return;
-                        } else {
-                            toast.warning(t('checkout.payment.init.failed'));
-                            router.push(`/${currentLanguage?.code}/order-success?order=${orderData.order_number}`);
-                        }
-                    } catch (paymentError: any) {
-                        console.error('Payment initialization error:', paymentError);
-                        toast.warning(t('checkout.payment.init.failed'));
-                        router.push(`/${currentLanguage?.code}/order-success?order=${orderData.order_number}`);
-                    }
+                    if (await openPaymentPage(orderData.id, currentLanguage?.code)) return;
+                    toast.warning(t('checkout.payment.init.failed'));
                 } else {
-                    // For cash/bank_transfer - go directly to success page
                     toast.success(t('checkout.order.success'));
-                    router.push(`/${currentLanguage?.code}/order-success?order=${orderData.order_number}`);
                 }
+                router.push(`/${currentLanguage?.code}/order-success?order=${orderData.order_number}`);
             }
         } catch (error: any) {
             console.error("Order error:", error);
-            toast.error(t('checkout.order.error'));
+            if (error.response?.data?.code === 'cart_changed') {
+                toast.warning(t('checkout.cart.changed'));
+                await refreshCart();
+            } else {
+                toast.error(t('checkout.order.error'));
+            }
         } finally {
             setLoading(false);
         }

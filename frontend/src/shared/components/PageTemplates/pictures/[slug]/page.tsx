@@ -74,7 +74,7 @@ export default function PicturesPageDetails({ product }: PicturesPageDetailsProp
     }, [uploadedFiles.length, quantity]);
 
     const calculatePrice = () => {
-        let total = Number(product.sale_price || product.price || 0);
+        let total = Number(product.sale_price) > 0 ? Number(product.sale_price) : Number(product.price || 0);
 
         if (selectedMaterial) {
             const material = materials?.find(m => m.id === selectedMaterial);
@@ -169,10 +169,10 @@ export default function PicturesPageDetails({ product }: PicturesPageDetailsProp
                 image: product.info.covers && product.info.covers.length > 0
                     ? getImageUrl(product.info.covers[0].output_path)
                     : undefined,
-                discount: product.sale_price || undefined,
                 materials: material?.name,
                 extras: selectedExtrasData,
                 size: size?.name,
+                print_type: printTypes?.filter(pt => selectedPrintTypes.includes(pt.id)).map(pt => pt.name).join(', ') || undefined,
                 custom_dimensions: getExtrasArray(),
                 uploaded_file: coverData.uploaded_file,
                 cover_id: coverData.cover_ids,

@@ -226,7 +226,6 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                 image: product.info.covers && product.info.covers.length > 0
                     ? getImageUrl(product.info.covers[0].output_path)
                     : undefined,
-                discount: product.sale_price || undefined,
                 color: color?.name,
                 size: size?.name,
                 materials: material?.name,
