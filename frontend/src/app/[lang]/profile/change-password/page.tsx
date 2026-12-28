@@ -5,9 +5,11 @@ import styles from "../Profile.module.css";
 import TextField from "@/shared/components/ui/textfield/Textfield";
 import { Alert } from "@/shared/components/ui/alert/alert";
 import Button from "@/shared/components/ui/button/Button";
-import { useChangePassword } from "@/shared/hooks//profile/useChangePassword";
+import { useChangePassword } from "@/shared/hooks/profile/useChangePassword";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function ChangePassword() {
+    const { t } = useLanguage();
     const { loading, error, success, updatePassword, resetState } = useChangePassword();
 
     const [formData, setFormData] = useState({
@@ -68,12 +70,12 @@ export default function ChangePassword() {
                     <Alert
                         className={"w-100"}
                         message={
-                            error ||
+                            t(error ||
                             (formData.new_password !== formData.new_password_confirmation
-                                ? "პაროლები არ ემთხვევა"
+                                ? "auth.password.mismatch"
                                 : formData.new_password.length < 8
-                                    ? "პაროლი უნდა შეიცავდეს მინიმუმ 8 სიმბოლოს"
-                                    : "გთხოვთ შეავსოთ ყველა ველი")
+                                    ? "profile.password.short"
+                                    : "profile.fill.all"))
                         }
                         type="error"
                     />
@@ -85,7 +87,7 @@ export default function ChangePassword() {
                 <div className={styles.successBox}>
                     <Alert
                         className={"w-100"}
-                        message="პაროლი წარმატებით შეიცვალა"
+                        message={t('profile.password.saved')}
                         type="success"
                     />
                 </div>
@@ -94,7 +96,7 @@ export default function ChangePassword() {
             {/* Form */}
             <div className={styles.formWrapper}>
                 <TextField
-                    label="ძველი პაროლი"
+                    label={t('profile.password.old')}
                     placeholder="********"
                     type="password"
                     className="text_font"
@@ -103,7 +105,7 @@ export default function ChangePassword() {
                     disabled={loading}
                 />
                 <TextField
-                    label="ახალი პაროლი"
+                    label={t('profile.password.new')}
                     placeholder="********"
                     type="password"
                     className="text_font"
@@ -112,7 +114,7 @@ export default function ChangePassword() {
                     disabled={loading}
                 />
                 <TextField
-                    label="გაიმეორეთ პაროლი"
+                    label={t('repeat.password')}
                     placeholder="********"
                     type="password"
                     className="text_font"
@@ -133,7 +135,7 @@ export default function ChangePassword() {
                         onClick={handleSubmit}
                         disabled={loading}
                     >
-                        {loading ? "იტვირთება..." : "შენახვა"}
+                        {loading ? t('checkout.loading') : t('profile.save')}
                     </Button>
                 </div>
             </div>

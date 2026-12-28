@@ -3,13 +3,15 @@
 import React from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import Cover from "@/shared/components/theme/header/cover/cover";
-import LocalizedLink from "../../shared/components/LocalizedLink/LocalizedLink";
+import { SITE_NAME } from "@/shared/utils/seo";
 
 export default function NotFound() {
     const { t } = useLanguage();
 
     return (
         <div>
+            {/* The title of the layout does not get to this page */}
+            <title>{`${t('page_not_found')} | ${SITE_NAME}`}</title>
             <Cover />
             <div className='container text-center p-5' data-aos="fade">
                 <h1 className="title_font fw-bolder" style={{color:'#FF5D5D'}}>

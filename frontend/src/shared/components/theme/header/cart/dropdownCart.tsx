@@ -6,6 +6,7 @@ import { useLocalizedRouter } from '@/shared/hooks/useLocalizedRouter';
 import TrashIcon from '@/shared/assets/icons/cart/trash.svg';
 import Button from "@/shared/components/ui/button/Button";
 import { useCart } from "@/shared/hooks/useCart";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface DropdownCartProps {
     onClose?: () => void;
@@ -13,6 +14,7 @@ interface DropdownCartProps {
 
 const DropdownCart: React.FC<DropdownCartProps> = ({ onClose }) => {
     const router = useLocalizedRouter();
+    const { t } = useLanguage();
     const { items, updateQuantity, removeItem, total, loading } = useCart();
 
     const handleDecrease = async (id: number, qty: number) => {
@@ -57,16 +59,16 @@ const DropdownCart: React.FC<DropdownCartProps> = ({ onClose }) => {
 
             {/* Header */}
             <div className="text-black">
-                <h5 className="text-center title_font_bold m-0">ჩემი კალათა</h5>
+                <h5 className="text-center title_font_bold m-0">{t('cart.mine')}</h5>
                 <p className="text-center text_font m-1">
-                    {items.length === 0 ? 'კალათა ცარიელია' : 'პროდუქცია'}
+                    {items.length === 0 ? t('cart.empty') : t('cart.products')}
                 </p>
             </div>
 
             {/* Cart items */}
             {items.length === 0 ? (
                 <div className="text-center py-4 text-muted">
-                    <p>თქვენი კალათა ცარიელია</p>
+                    <p>{t('cart.empty.text')}</p>
                 </div>
             ) : (
                 <>
@@ -131,7 +133,7 @@ const DropdownCart: React.FC<DropdownCartProps> = ({ onClose }) => {
                                             className="bg-transparent border-0 p-0 mb-2"
                                             onClick={() => handleRemove(item.id)}
                                             disabled={loading}
-                                            title="წაშლა"
+                                            title={t('delete')}
                                         >
                                             <TrashIcon />
                                         </button>
@@ -165,7 +167,7 @@ const DropdownCart: React.FC<DropdownCartProps> = ({ onClose }) => {
                         <div className="d-flex justify-content-between align-items-center">
                             <div className="col-xl-6">
                                 <h3 className="m-0" style={{ fontSize: '24px', color: '#232323' }}>
-                                    სულ: {total.toFixed(2)}₾
+                                    {t('cart.sum')}: {total.toFixed(2)}₾
                                 </h3>
                             </div>
                             <div className="col-xl-6 d-flex justify-content-end gap-2">
@@ -175,7 +177,7 @@ const DropdownCart: React.FC<DropdownCartProps> = ({ onClose }) => {
                                     onClick={handleViewCart}
                                     disabled={loading}
                                 >
-                                    ნახვა ({totalItems})
+                                    {t('cart.view')} ({totalItems})
                                 </Button>
                                 <Button
                                     className="title_font fw-bolder"
@@ -183,7 +185,7 @@ const DropdownCart: React.FC<DropdownCartProps> = ({ onClose }) => {
                                     onClick={handleCheckout}
                                     disabled={loading}
                                 >
-                                    ყიდვა
+                                    {t('cart.buy')}
                                 </Button>
                             </div>
                         </div>

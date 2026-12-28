@@ -34,17 +34,17 @@ export const useFileUpload = () => {
             if (response.status === 204 || response.data.success) {
                 //  local state
                 setUploadedFiles(prev => prev.filter((_, i) => i !== index));
-                toast.success('ფაილი წაიშალა');
+                toast.success(t('upload.removed'));
                 return true;
             }
         } catch (error: any) {
             console.error('❌ Delete error:', error);
-            toast.error('ფაილის წაშლის შეცდომა');
+            toast.error(t('upload.error.remove'));
             return false;
         } finally {
             setIsDeleting(false);
         }
-    }, []);
+    }, [t]);
 
     //delete
     const clearFiles = useCallback(() => {

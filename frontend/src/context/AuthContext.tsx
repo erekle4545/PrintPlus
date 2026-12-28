@@ -8,20 +8,9 @@ import { User, AuthResponse, AuthContextType, AuthResult } from '@/types/auth/au
 import { toast } from 'react-toastify';
 import {clearAuthCookies} from "@/shared/utils/clearAuthCookies";
 import {rememberLoginLanguage} from "@/shared/utils/localizePath";
+import { getServerMessageKey } from "@/shared/utils/serverMessage";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-/** The server answers in Georgian; here are the same messages in the language of the page */
-const SERVER_MESSAGES: Record<string, string> = {
-    'მონაცემები არასწორია': 'auth.wrong.credentials',
-    'ელ. ფოსტა აუცილებელია': 'auth.email.required',
-    'ელ. ფოსტა არასწორია': 'auth.email.invalid',
-    'ეს ელ. ფოსტა უკვე დარეგისტრირებულია': 'auth.email.taken',
-    'სახელი აუცილებელია': 'auth.name.required',
-    'ტელეფონი აუცილებელია': 'auth.phone.required',
-    'პაროლი აუცილებელია': 'auth.password.required',
-    'პაროლები არ ემთხვევა': 'auth.password.mismatch',
-};
 
 interface AuthProviderProps {
     children: ReactNode;
@@ -97,7 +86,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 const errors = Object.fromEntries(
                     Object.entries(fieldErrors).map(([field, [message]]) => [
                         field,
-                        SERVER_MESSAGES[message] ? t(SERVER_MESSAGES[message]) : message,
+                        t(getServerMessageKey(message) ?? message),
                     ])
                 );
                 return { success: false, errors };

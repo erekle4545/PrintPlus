@@ -106,7 +106,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
             incoming.forEach((it) => {
                 if (maxSizeBytes && it.size > maxSizeBytes) {
                     it.status = 'too-big';
-                    it.error = `ზომა აღემატება ზღვარს (${formatBytes(maxSizeBytes)})`;
+                    it.error = `${t('upload.too.big')} (${formatBytes(maxSizeBytes)})`;
                 }
             });
 
@@ -120,7 +120,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
                 setTimeout(() => incoming.forEach((it) => it.status === 'queued' && startUpload(it.id)), 0);
             }
         },
-        [autoUpload, maxSizeBytes, defaultQuantity]
+        [autoUpload, maxSizeBytes, defaultQuantity, t]
     );
 
     // ✅ ავტორიზაციის შემდეგ გახსენი ფაილის არჩევის dialogi
@@ -191,7 +191,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
                                     status: ok ? 'done' : 'error',
                                     response: ok ? responseData : null,
                                     uploadedFileId: fileId,
-                                    error: ok ? null : `შეცდომა: ${xhr.status}`,
+                                    error: ok ? null : `${t('upload.error')}: ${xhr.status}`,
                                     progress: 100,
                                     uploadedAt: ok ? new Date().toISOString() : null,
                                 }
@@ -201,7 +201,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
                 };
 
                 xhr.onerror = () => {
-                    setItems((cur) => cur.map((x) => (x.id === id ? { ...x, status: 'error', error: 'ქსელის შეცდომა' } : x)));
+                    setItems((cur) => cur.map((x) => (x.id === id ? { ...x, status: 'error', error: t('upload.error.network') } : x)));
                 };
 
                 xhr.onabort = () => {
@@ -232,7 +232,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
                 return next;
             });
         },
-        [headers, fieldName, uploadUrl, showQuantity]
+        [headers, fieldName, uploadUrl, showQuantity, t]
     );
 
     const removeItem = useCallback((id: string) => {
@@ -305,7 +305,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handleFilePickClick()}
-                    aria-label="ფაილების არჩევა ან გადათრევა"
+                    aria-label={t('upload.hint')}
                 >
                     <div className={styles.dropLeft}>
                         <span className={styles.cloudIcon} aria-hidden>
@@ -313,7 +313,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
                                 <path d="M19.35 10.04A7.49 7.49 0 0 0 5.5 8.11a5.5 5.5 0 1 0-1.55 10.77h14.9A4.15 4.15 0 0 0 19.35 10.04ZM12 12v6m0-6-3 3m3-3 3 3" stroke="#111" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
                             </svg>
                         </span>
-                        <span className={styles.dropText}>ფოტოს/ფაილის ჩატვირთვა</span>
+                        <span className={styles.dropText}>{t('upload.title')}</span>
                     </div>
 
                     {/* ✅ ღილაკზე დაჭერისას ჯერ ავტორიზაციის შემოწმება */}
@@ -322,7 +322,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
                         className={styles.pickBtn + ' title_font'}
                         onClick={handleFilePickClick}
                     >
-                        არჩევა
+                        {t('upload.pick')}
                     </button>
                     <input
                         ref={fileInputRef}
@@ -335,7 +335,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
                 </div>
 
                 <p className={styles.note}>
-                    ატვირთეთ ფაილი ან გადაათრიეთ აქ
+                    {t('upload.hint')}
                 </p>
 
                 <div className={styles.list}>
@@ -351,15 +351,15 @@ const FileUploader: React.FC<FileUploaderProps> = ({
                                 <div className={styles.name} title={it.name}>{it.name}</div>
                                 <div className={styles.sub}>
                                     {it.status === 'done' && (
-                                        <>ატვირთულია • {formatBytes(it.size)}</>
+                                        <>{t('upload.done')} • {formatBytes(it.size)}</>
                                     )}
                                     {it.status === 'uploading' && (
-                                        <>იტვირთება… {it.progress}% • {formatBytes(it.size)}</>
+                                        <>{t('upload.uploading')} {it.progress}% • {formatBytes(it.size)}</>
                                     )}
-                                    {it.status === 'queued' && <>მზადაა ატვირთვისთვის • {formatBytes(it.size)}</>}
-                                    {it.status === 'error' && <span className={styles.err}>შეცდომა • {it.error || 'ვერ აიტვირთა'}</span>}
-                                    {it.status === 'too-big' && <span className={styles.err}>ფაილი ძალიან დიდია • {formatBytes(it.size)}</span>}
-                                    {it.status === 'canceled' && <span className={styles.muted}>გაუქმებულია</span>}
+                                    {it.status === 'queued' && <>{t('upload.queued')} • {formatBytes(it.size)}</>}
+                                    {it.status === 'error' && <span className={styles.err}>{t('upload.error')} • {it.error || t('upload.failed')}</span>}
+                                    {it.status === 'too-big' && <span className={styles.err}>{t('upload.too.big')} • {formatBytes(it.size)}</span>}
+                                    {it.status === 'canceled' && <span className={styles.muted}>{t('upload.canceled')}</span>}
                                 </div>
 
                                 <div className={styles.progressWrap} aria-hidden={it.status !== 'uploading'}>
@@ -388,7 +388,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
                             <button
                                 type="button"
                                 className={styles.removeBtn}
-                                aria-label={it.status === 'uploading' ? 'გაუქმება' : 'წაშლა'}
+                                aria-label={it.status === 'uploading' ? t('upload.cancel') : t('delete')}
                                 onClick={() => removeItem(it.id)}
                             >
                                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -406,12 +406,12 @@ const FileUploader: React.FC<FileUploaderProps> = ({
                             className={`${styles.primary} btn btn-primary w-100 py-3 fw-bold`}
                             onClick={uploadAll}
                         >
-                            ფაილების ატვირთვა ({items.filter(i => i.status === 'queued').length})
+                            {t('upload.all')} ({items.filter(i => i.status === 'queued').length})
                         </button>
                     </div>
                 )}
 
-                <div className={styles.footerHint}>ფორმატი: {accept} • ზღვარი: {maxSizeMB}MB</div>
+                <div className={styles.footerHint}>{t('upload.format')}: {accept} • {t('upload.limit')}: {maxSizeMB}MB</div>
             </div>
 
             {/* ✅ Auth Modal */}

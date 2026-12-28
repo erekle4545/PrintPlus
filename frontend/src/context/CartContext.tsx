@@ -34,6 +34,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     const [items, setItems] = useState<CartItem[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const {t} = useLanguage();
+    // The products can be merged long after the language was changed
+    const translateRef = useRef(t);
+    translateRef.current = t;
     // useRef-ით თავიდან ავიცილოთ infinite loop
     const hasMergedRef = useRef(false);
     const previousTokenRef = useRef<string | null>(null);
@@ -67,7 +70,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
                 await loadCart();
 
                 if (response.data.merged_items > 0) {
-                    toast.success(`კალათაში დაემატა ${response.data.merged_items} პროდუქტი`);
+                    toast.success(translateRef.current('cart.merged').replace('{count}', response.data.merged_items));
                 }
             }
         } catch (error: any) {
@@ -149,7 +152,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         } catch (error: any) {
             console.error("Error adding to cart:", error);
             toast.error(
-                error.response?.data?.message || "შეცდომა კალათაში დამატებისას"
+                t('cart.error.add')
             );
             throw error;
         } finally {
@@ -164,12 +167,12 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             const response = await axiosInstance.delete(`/cart/${id}`);
             if (response.data.success) {
                 await loadCart();
-                toast.warn("პროდუქტი წაიშალა კალათიდან");
+                toast.warn(t('cart.removed'));
             }
         } catch (error: any) {
             console.error("Error removing from cart:", error);
             toast.error(
-                error.response?.data?.message || "შეცდომა პროდუქტის წაშლისას"
+                t('cart.error.remove')
             );
         } finally {
             setLoading(false);
@@ -195,8 +198,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         } catch (error: any) {
             console.error("Error updating quantity:", error);
             toast.error(
-                error.response?.data?.message ||
-                "შეცდომა რაოდენობის განახლებისას"
+                t('cart.error.quantity')
             );
         } finally {
             setLoading(false);
@@ -215,8 +217,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         } catch (error: any) {
             console.error("Error clearing cart:", error);
             toast.error(
-                error.response?.data?.message ||
-                "შეცდომა კალათის გასუფთავებისას"
+                t('cart.error.clear')
             );
         } finally {
             setLoading(false);

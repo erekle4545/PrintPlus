@@ -195,7 +195,7 @@ export default function CalculatePage({ page, products }: CalculatePageProps) {
                                             onChange={(e) => setWidth(parseInt(e.target.value, 10))}
                                             className="slider-input"
                                         />
-                                        <span className="slider-badge" style={{ left: `${toPercent(width)}%` }}>{width}სმ</span>
+                                        <span className="slider-badge" style={{ left: `${toPercent(width)}%` }}>{width}{t('calculate.cm')}</span>
                                     </div>
                                     <label className="form-label mt-2">
                                         <span className='fw-semibold'> {t('price.calculate.width')}</span>
@@ -219,7 +219,7 @@ export default function CalculatePage({ page, products }: CalculatePageProps) {
                                             onChange={(e) => setHeight(parseInt(e.target.value, 10))}
                                             className="slider-input"
                                         />
-                                        <span className="slider-badge" style={{ left: `${toPercent(height)}%` }}>{height}სმ</span>
+                                        <span className="slider-badge" style={{ left: `${toPercent(height)}%` }}>{height}{t('calculate.cm')}</span>
                                     </div>
                                     <label className="form-label mt-2">
                                         <span className='fw-semibold'> {t('price.calculate.height')} </span>
@@ -230,12 +230,12 @@ export default function CalculatePage({ page, products }: CalculatePageProps) {
 
                             {/* კვადრატული მეტრი და გამოთვლა */}
                             <div className="text-center mt-3 mb-3">
-                                <span className="text-muted">ფართობი: </span>
-                                <span className="fw-bold">{m2.toFixed(2)} კვ.მ</span>
+                                <span className="text-muted">{t('calculate.area')}: </span>
+                                <span className="fw-bold">{m2.toFixed(2)} {t('calculate.m2')}</span>
                                 {selectedSize && (
                                     <>
                                         <span className="text-muted mx-2">×</span>
-                                        <span className="fw-bold">{GEL(parseFloat((selectedSize.pivot?.price || selectedSize.base_price).toString()))}/კვ.მ</span>
+                                        <span className="fw-bold">{GEL(parseFloat((selectedSize.pivot?.price || selectedSize.base_price).toString()))}/{t('calculate.m2')}</span>
                                         <span className="text-muted mx-2">=</span>
                                         <span className="fw-bold text-primary">{GEL(Math.round(sizePrice))}</span>
                                     </>

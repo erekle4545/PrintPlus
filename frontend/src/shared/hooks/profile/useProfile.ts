@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useHttp } from "@/shared/hooks/useHttp";
 import { User } from "@/types/auth/auth";
+import { getServerErrorKey } from "@/shared/utils/serverMessage";
 
 export function useProfile(shouldFetch: boolean = true) {
     const [profile, setProfile] = useState<User | null>(null);
@@ -43,7 +44,8 @@ export function useProfile(shouldFetch: boolean = true) {
     return {
         profile,
         loading,
-        error: error ? (typeof error === 'string' ? error : error.message || 'დაფიქსირდა შეცდომა') : null,
+        /** Word of the dictionary */
+        error: error ? getServerErrorKey(error, 'profile.error') : null,
         updateProfile
     };
 }

@@ -2,6 +2,7 @@
 
 import React, { useCallback } from 'react';
 import styles from './QuantityStepper.module.css';
+import { useLanguage } from '@/context/LanguageContext';
 
 export type QuantityStepperProps = {
     value: number;
@@ -38,6 +39,7 @@ export default function QuantityStepper({
         className,
         size = 'md',
 }: QuantityStepperProps) {
+    const { t } = useLanguage();
     const clamp = useCallback(
         (v: number) => Math.max(min, Math.min(max, v)),
         [min, max]
@@ -78,7 +80,7 @@ export default function QuantityStepper({
                     type="button"
                     className={styles.qtyBtn}
                     onClick={dec}
-                    aria-label="მოკლება"
+                    aria-label={t('quantity.less')}
                     disabled={disabled || value <= min}
                 >
                     –
@@ -91,7 +93,7 @@ export default function QuantityStepper({
                     onChange={onInput}
                     onBlur={onBlur}
                     aria-live="polite"
-                    aria-label="რაოდენობა"
+                    aria-label={t('quantity')}
                     disabled={disabled}
                 />
 
@@ -99,7 +101,7 @@ export default function QuantityStepper({
                     type="button"
                     className={styles.qtyBtn}
                     onClick={inc}
-                    aria-label="მატება"
+                    aria-label={t('quantity.more')}
                     disabled={disabled || value >= max}
                 >
                     +

@@ -8,6 +8,7 @@ import KeyIcon from "@/shared/assets/icons/user/key.svg";
 import LogOutIcon from "@/shared/assets/icons/user/logout.svg";
 import LocalizedLink from "@/shared/components/LocalizedLink/LocalizedLink";
 import { usePathname } from "next/navigation";
+import { getPathLanguage, localizePath } from "@/shared/utils/localizePath";
 import { useLocalizedRouter } from "@/shared/hooks/useLocalizedRouter";
 import Cover from "@/shared/components/theme/header/cover/cover";
 import {HeaderTitle} from "@/shared/components/theme/page/components/headerTitle";
@@ -93,7 +94,7 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
             <Cover />
 
             <div className="container py-4">
-                <HeaderTitle title="პირადი ინფორმაცია" slug={''} />
+                <HeaderTitle title={t('profile.title')} slug={''} />
 
                 <div className="row">
                     <div className="col-sm-12 col-xl-4 col-lg-4" >
@@ -115,7 +116,7 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
                                                 href={item.path}
                                                 onClick={(e) => handleMenuClick(item, e)}
                                                 className={`title_font d-flex gap-2 align-items-center fw-bolder ${
-                                                    pathname === item.path ? styles.active : ""
+                                                    pathname === localizePath(item.path, getPathLanguage(pathname)) ? styles.active : ""
                                                 }`}
                                             >
                                                 <IconComponent /> {item.title}

@@ -128,7 +128,7 @@ const Footer = () => {
                 <div className="row d-none d-md-flex justify-content-between text-white flex-wrap">
                     <div className="col-md-3 col-xl-2 hidden-footer-tab footer-hover mb-4">
                         <LocalizedLink href="/" className="text-white text-decoration-none h4 d-block mb-3">
-                            <Image src="/assets/img/global/logo.svg" alt="ლოგო" width={177} height={40} />
+                            <Image src="/assets/img/global/logo.svg" alt="Print Plus" width={177} height={40} />
                         </LocalizedLink>
                     </div>
 
@@ -152,14 +152,14 @@ const Footer = () => {
 
                 {/* ---------- Mobile Layout ---------- */}
                 <div className="d-md-none text-center">
-                    <Image src="/assets/img/global/logo.svg" alt="ლოგო" width={160} height={36} className="mb-2 mx-auto" />
+                    <Image src="/assets/img/global/logo.svg" alt="Print Plus" width={160} height={36} className="mb-2 mx-auto" />
 
                     <div className="mb-4 text-center">
-                        <h6 className="p-3 title_font text-white">საიტის გამოწერა</h6>
+                        <h6 className="p-3 title_font text-white">{t('footer.subscribe.title')}</h6>
                         <form className="d-flex justify-content-center">
                             <div className="input-group bg-white rounded-pill overflow-hidden" style={{ maxWidth: '90%' }}>
-                                <input type="email" placeholder="თქვენი ელ-ფოსტა" className="form-control border-0 shadow-none p-2" style={{ fontSize: '14px' }} />
-                                <Button className="btn m-1 fw-bolder title_font" variant="my-btn-blue">გამოწერა</Button>
+                                <input type="email" placeholder={t('footer.subscribe.email')} className="form-control border-0 shadow-none p-2" style={{ fontSize: '14px' }} />
+                                <Button className="btn m-1 fw-bolder title_font" variant="my-btn-blue">{t('footer.subscribe')}</Button>
                             </div>
                         </form>
                     </div>
@@ -187,15 +187,15 @@ const Footer = () => {
                 <div className="row mt-4 justify-content-between align-items-center">
                     <div className="col-md-3 col-xl-2 show-footer-tab footer-hover mb-4">
                         <LocalizedLink href="/" className="text-white text-decoration-none h4 d-block mb-3">
-                            <Image src="/assets/img/global/logo.svg" alt="ლოგო" width={177} height={40} />
+                            <Image src="/assets/img/global/logo.svg" alt="Print Plus" width={177} height={40} />
                         </LocalizedLink>
                     </div>
                     <div className="d-none d-sm-block col-md-6 col-xl-6 mb-4">
-                        <h6 className="mb-3 ms-4 fw-bolder title_font text-white">საიტის გამოწერა</h6>
+                        <h6 className="mb-3 ms-4 fw-bolder title_font text-white">{t('footer.subscribe.title')}</h6>
                         <form className="d-flex">
                             <div className="input-group bg-white rounded-pill overflow-hidden" style={{ maxWidth: '400px' }}>
-                                <input type="email" placeholder="თქვენი ელ-ფოსტა" className="form-control border-0 shadow-none p-3" style={{ fontSize: '14px' }} />
-                                <Button className="btn m-1 fw-bolder title_font" variant="my-btn-blue">გამოწერა</Button>
+                                <input type="email" placeholder={t('footer.subscribe.email')} className="form-control border-0 shadow-none p-3" style={{ fontSize: '14px' }} />
+                                <Button className="btn m-1 fw-bolder title_font" variant="my-btn-blue">{t('footer.subscribe')}</Button>
                             </div>
                         </form>
                     </div>

@@ -142,7 +142,7 @@ export default function OrderSuccessContent() {
                                 </div>
                                 <div className="mb-3">
                                     <span className="text-muted">{t('order.payment.transfer.purpose')}:</span>{' '}
-                                    <strong className={styles.copyable}>შეკვეთა #{order.order_number}</strong>
+                                    <strong className={styles.copyable}>{t('order')} #{order.order_number}</strong>
                                 </div>
                             </div>
 

@@ -43,7 +43,7 @@ export default function Header() {
                 <div className="container py-xl-2">
                     <div className="header-row d-flex justify-content-between align-items-center">
                         <LocalizedLink href="/" className="text-white text-decoration-none h4 pt-3 pb-3 m-0">
-                            <Image src="/assets/img/global/logo.svg" alt="ლოგო" width={177} height={40}/>
+                            <Image src="/assets/img/global/logo.svg" alt="Print Plus" width={177} height={40}/>
                         </LocalizedLink>
 
                         {/* მობილური ღილაკი */}

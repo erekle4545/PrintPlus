@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { changePassword, ChangePasswordData } from '@/shared/api/profile';
-import { User } from "@/types/auth/auth";
+import { getServerErrorKey } from "@/shared/utils/serverMessage";
 
 export function useChangePassword() {
     const [loading, setLoading] = useState(false);
@@ -18,8 +18,8 @@ export function useChangePassword() {
             setLoading(false);
             return user;
         } catch (err: any) {
-            const errorMessage = err.response?.data?.message || 'პაროლის შეცვლა ვერ მოხერხდა';
-            setError(errorMessage);
+            // Word of the dictionary
+            setError(getServerErrorKey(err.response?.data, 'profile.password.error'));
             setLoading(false);
             throw err;
         }

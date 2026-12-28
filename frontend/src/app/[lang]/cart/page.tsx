@@ -13,9 +13,11 @@ import RemoveIcon from "@/shared/assets/icons/delete/remove.svg";
 import WhiteShoppingCart from "@/shared/assets/icons/cart/shopping-cart-white.svg";
 import { useState } from "react";
 import CustomLoader from "@/shared/components/ui/loader/customLoader";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Cart() {
     const router = useLocalizedRouter();
+    const { t } = useLanguage();
     const { items, updateQuantity, removeItem, clearCart, total, loading } = useCart();
     const [removingId, setRemovingId] = useState<number | null>(null);
 
@@ -40,7 +42,7 @@ export default function Cart() {
     };
 
     const handleClearCart = async () => {
-        if (window.confirm('დარწმუნებული ხართ რომ გსურთ კალათის გასუფთავება?')) {
+        if (window.confirm(t('cart.clear.confirm'))) {
             await clearCart();
         }
     };
@@ -48,9 +50,9 @@ export default function Cart() {
     if (items.length === 0 && !loading) {
         return (
             <div className={`container text-center ${styles.cartWrapper}`}>
-                <h2 className={'fw-bolder p-2 text-center title_font'}>კალათა</h2>
+                <h2 className={'fw-bolder p-2 text-center title_font'}>{t('cart')}</h2>
                 <div className='text-muted'>
-                    <h3 className='title_font'>კალათა ცარიელია</h3>
+                    <h3 className='title_font'>{t('cart.empty')}</h3>
                     <CartIsEmptyIcon/>
                     <div>
                         <Button
@@ -60,7 +62,7 @@ export default function Cart() {
                             variant={'my-btn-blue'}
                             disabled={loading}
                         >
-                            ნახე პროდუქტები
+                            {t('cart.browse')}
                         </Button>
                     </div>
                 </div>
@@ -76,7 +78,7 @@ export default function Cart() {
         <>
             <Cover/>
             <div className={`container ${styles.cartWrapper}`}>
-                <h2 className={'fw-bolder p-2 text-center title_font'}>კალათა</h2>
+                <h2 className={'fw-bolder p-2 text-center title_font'}>{t('cart')}</h2>
 
 
                     <>
@@ -120,29 +122,29 @@ export default function Cart() {
                                             <div className={styles.itemTitle}>{item.name}</div>
                                             {item.color && (
                                                 <div className={styles.itemSubtitle}>
-                                                    ფერი: {item.color}
+                                                    {t('color')}: {item.color}
                                                 </div>
                                             )}
                                             {item.size && (
                                                 <div className={styles.itemSubtitle}>
-                                                    ზომა: {item.size}
+                                                    {t('size')}: {item.size}
                                                 </div>
                                             )}
                                             {item.materials && (
                                                 <div className={styles.itemSubtitle}>
-                                                    მასალა: {item.materials}
+                                                    {t('material')}: {item.materials}
                                                 </div>
                                             )}
                                             {item.print_type && (
                                                 <div className={styles.itemSubtitle}>
-                                                    ბეჭდვა: {item.print_type}
+                                                    {t('cart.print')}: {item.print_type}
                                                 </div>
                                             )}
                                         </div>
 
                                         {/* quantity */}
                                         <div className={styles.qtyBlock}>
-                                            <span className={styles.qtyLabel}>რაოდენობა</span>
+                                            <span className={styles.qtyLabel}>{t('quantity')}</span>
                                             <div className={styles.qtyBox}>
                                                 <button
                                                     type="button"
@@ -168,7 +170,7 @@ export default function Cart() {
 
                                         {/* price */}
                                         <div className={styles.priceBlock}>
-                                            <span className={styles.priceLabel}>ფასი</span>
+                                            <span className={styles.priceLabel}>{t('orders.item.price')}</span>
                                             <div className={styles.priceRow}>
                                                 <span className={styles.priceCurrent}>
                                                     {discountedPrice} ₾
@@ -189,16 +191,16 @@ export default function Cart() {
                                         {/* right side delete */}
                                         <div className={styles.itemRight}>
                                             <button
-                                                title={'წაშლა'}
+                                                title={t('delete')}
                                                 type="button"
                                                 className={styles.removeBtn}
                                                 onClick={() => handleRemove(item.id)}
-                                                aria-label="წაშლა"
+                                                aria-label={t('delete')}
                                                 disabled={isRemoving || loading}
                                             >
                                                 {isRemoving ? (
                                                     <div className="spinner-border spinner-border-sm" role="status">
-                                                        <span className="visually-hidden">წაშლა...</span>
+                                                        <span className="visually-hidden">{t('loading')}</span>
                                                     </div>
                                                 ) : (
                                                     <X size={18} />
@@ -214,7 +216,7 @@ export default function Cart() {
                         <div className={styles.bottomBar}>
                             <div className="d-flex justify-content-between align-items-center gap-2">
                                 <div>
-                                    <h5 className="m-1 text_font">ჯამური თანხა:</h5>
+                                    <h5 className="m-1 text_font">{t('cart.total')}:</h5>
                                 </div>
                                 <div>
                                     <h3 className="fw-bolder m-0 text_font">
@@ -231,7 +233,7 @@ export default function Cart() {
                                     variant={'my-btn-danger'}
                                     disabled={loading}
                                 >
-                                    {loading ? 'დამუშავება...' : 'ყველას წაშლა'}
+                                    {loading ? t('cart.processing') : t('cart.clear')}
                                 </Button>
 
                                 <Button
@@ -241,7 +243,7 @@ export default function Cart() {
                                     variant={'my-btn-blue'}
                                     disabled={loading}
                                 >
-                                    შემდეგი გვერდი
+                                    {t('cart.next')}
                                 </Button>
                             </div>
                         </div>

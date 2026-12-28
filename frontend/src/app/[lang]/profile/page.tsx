@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/context/LanguageContext";
 import React, { useState, useEffect } from "react";
 import styles from "./Profile.module.css";
 import TextField from "@/shared/components/ui/textfield/Textfield";
@@ -38,6 +39,7 @@ const SkeletonLoader = () => {
 };
 
 export default function ProfileForm() {
+    const { t } = useLanguage();
     const { profile, loading, error, updateProfile } = useProfile();
 
     const [formData, setFormData] = useState({
@@ -102,7 +104,7 @@ export default function ProfileForm() {
                 <div className={styles.errorBox}>
                     <Alert
                         className={"w-100"}
-                        message={error || "გთხოვთ შეავსოთ ყველა ველი"}
+                        message={t(error || 'profile.fill.all')}
                         type="error"
                     />
                 </div>
@@ -113,7 +115,7 @@ export default function ProfileForm() {
                 <div className={styles.successBox}>
                     <Alert
                         className={"w-100"}
-                        message="მონაცემები წარმატებით განახლდა"
+                        message={t('profile.saved')}
                         type="success"
                     />
                 </div>
@@ -122,24 +124,24 @@ export default function ProfileForm() {
             {/* Form */}
             <div className={styles.formWrapper}>
                 <TextField
-                    label="სახელი და გვარი"
-                    placeholder="თქვენი სახელი და გვარი"
+                    label={t('auth.full.name')}
+                    placeholder={t('checkout.form.name.placeholder')}
                     className="text_font"
                     value={formData.name}
                     onChange={(e) => handleChange("name", e.target.value)}
                     disabled={loading}
                 />
                 <TextField
-                    label="მობილური"
-                    placeholder="მიუთითეთ მობილური ტელეფონი"
+                    label={t('profile.phone')}
+                    placeholder={t('profile.phone.placeholder')}
                     className="text_font"
                     value={formData.phone}
                     onChange={(e) => handleChange("phone", e.target.value)}
                     disabled={loading}
                 />
                 <TextField
-                    label="ელ-ფოსტა"
-                    placeholder="მიუთითეთ ელ-ფოსტა"
+                    label={t('email')}
+                    placeholder={t('auth.email.required')}
                     className="text_font"
                     value={formData.email}
                     onChange={(e) => handleChange("email", e.target.value)}
@@ -158,7 +160,7 @@ export default function ProfileForm() {
                         onClick={handleSubmit}
                         disabled={loading}
                     >
-                        {loading ? "იტვირთება..." : "შენახვა"}
+                        {loading ? t('checkout.loading') : t('profile.save')}
                     </Button>
                 </div>
             </div>
