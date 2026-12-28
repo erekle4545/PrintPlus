@@ -8,14 +8,14 @@ import { useCart } from "@/shared/hooks/useCart";
 import Cover from "@/shared/components/theme/header/cover/cover";
 import CartIsEmptyIcon from "@/shared/assets/icons/cart/bg-inside.svg";
 import Button from "@/shared/components/ui/button/Button";
-import { useRouter } from "next/navigation";
+import { useLocalizedRouter } from "@/shared/hooks/useLocalizedRouter";
 import RemoveIcon from "@/shared/assets/icons/delete/remove.svg";
 import WhiteShoppingCart from "@/shared/assets/icons/cart/shopping-cart-white.svg";
 import { useState } from "react";
 import CustomLoader from "@/shared/components/ui/loader/customLoader";
 
 export default function Cart() {
-    const router = useRouter();
+    const router = useLocalizedRouter();
     const { items, updateQuantity, removeItem, clearCart, total, loading } = useCart();
     const [removingId, setRemovingId] = useState<number | null>(null);
 

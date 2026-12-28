@@ -5,7 +5,6 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { usePathname, useParams } from "next/navigation";
 import CartIcon from '@/shared/assets/icons/menu/cartMenuIcon.svg';
-import UserIcon from '@/shared/assets/icons/menu/userIcon.svg';
 import SearchIcon from '@/shared/assets/icons/menu/searchIcon.svg';
 import PhoneFill from '@/shared/assets/icons/menu/phone-fill.svg';
 import MobMenuIcon from '@/shared/assets/icons/menu/mobMenuIcon.svg';
@@ -15,13 +14,13 @@ import Slider from "@/shared/components/theme/header/slider/slider";
 import DesktopMenu from "@/shared/components/theme/header/menu/desktopMenu";
 import MobileMenu from "@/shared/components/theme/header/menu/mobileMenu";
 import LangSwitcher from "@/shared/components/theme/header/language/LangSwitcher";
-import AuthDropdownWrapper from "@/shared/components/theme/header/auth/AuthDropdownWrapper";
+import HeaderAccount from "@/shared/components/theme/header/auth/HeaderAccount";
+import HoverPanel from "@/shared/components/theme/header/HoverPanel";
 import LocalizedLink from '@/shared/components/LocalizedLink/LocalizedLink';
  import { useLanguage } from "@/context/LanguageContext";
 import { useMenu } from "../../../hooks/useMenu";
 import DesktopMenuSkeleton from "@/shared/components/theme/header/menu/loader/DesktopMenuSkeleton";
 import { useCart } from "@/shared/hooks/useCart";
-import { useAuth } from "@/context/AuthContext";
 import { useContact } from "@/shared/hooks/global/useContact";
 import SearchModal from "@/shared/components/theme/modal/search/Searchmodal";
 
@@ -33,7 +32,6 @@ export default function Header() {
     const { t } = useLanguage();
     const { menu, loading, error } = useMenu();
     const { items: cartItems } = useCart();
-    const { user } = useAuth();
     const { data: contactData } = useContact();
 
     // შეამოწმეთ არის თუ არა home page
@@ -43,7 +41,7 @@ export default function Header() {
         <>
             <header className="container-with-bg-image text-white">
                 <div className="container py-xl-2">
-                    <div className="d-flex justify-content-between align-items-center">
+                    <div className="header-row d-flex justify-content-between align-items-center">
                         <LocalizedLink href="/" className="text-white text-decoration-none h4 pt-3 pb-3 m-0">
                             <Image src="/assets/img/global/logo.svg" alt="ლოგო" width={177} height={40}/>
                         </LocalizedLink>
@@ -96,33 +94,27 @@ export default function Header() {
                                 <SearchIcon className="top-menu-icon"/>
                             </button>
 
-                            <div className="cart-hover-wrapper">
-                                <button className="border-0 bg-transparent">
-                                    <UserIcon className={`top-menu-icon ${user ? 'active' : ''}`} />
-                                </button>
-                                <div className="cart-hover-panel auth-card-panel bg-white shadow p-3 border">
-                                    <AuthDropdownWrapper />
-                                </div>
-                            </div>
+                            <HeaderAccount onLoginOpen={() => setMenuOpen(false)} />
 
-                            <div className="cart-hover-wrapper">
-                                <button className="border-0 bg-transparent position-relative">
-                                    {cartItems.length ? (
-                                        <div
-                                            className="position-absolute top-10 start-50 translate-middle text-danger fw-bold"
-                                            style={{pointerEvents: 'none'}}
-                                        >
-                                            {cartItems.length}
-                                        </div>
-                                    ) : null}
+                            <HoverPanel
+                                label={t('cart')}
+                                icon={
+                                    <>
+                                        {cartItems.length ? (
+                                            <span
+                                                className="position-absolute top-10 start-50 translate-middle text-danger fw-bold"
+                                                style={{pointerEvents: 'none'}}
+                                            >
+                                                {cartItems.length}
+                                            </span>
+                                        ) : null}
 
-                                    <CartIcon className="top-menu-icon" />
-                                </button>
-
-                                <div className="cart-hover-panel bg-white shadow p-3 border">
-                                    <DropdownCart />
-                                </div>
-                            </div>
+                                        <CartIcon className="top-menu-icon" />
+                                    </>
+                                }
+                            >
+                                {(close) => <DropdownCart onClose={close} />}
+                            </HoverPanel>
 
                             <div className='ms-xl-4 ms-md-3 d-none d-md-block' data-aos={'fade-down'}>
                                 <button

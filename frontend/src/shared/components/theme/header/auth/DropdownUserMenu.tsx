@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { useAuth } from '@/context/AuthContext';
-import Link from 'next/link';
+import LocalizedLink from "@/shared/components/LocalizedLink/LocalizedLink";
 import {useLanguage} from "@/context/LanguageContext";
 import Button from "@/shared/components/ui/button/Button";
 import {LogOutIcon} from "lucide-react";
@@ -18,7 +18,7 @@ const DropdownUserMenu: React.FC = () => {
     return (
         <div className="auth-card position-relative text_font">
             {/* Triangle pointer */}
-            <div className="position-absolute top-0 start-50 translate-middle" style={{ marginTop: '-20px' }}>
+            <div className="header-panel-arrow position-absolute top-0 start-50 translate-middle" style={{ marginTop: '-20px' }}>
                 <div
                     style={{
                         width: 0,
@@ -55,27 +55,27 @@ const DropdownUserMenu: React.FC = () => {
                 {/*    <i className="bi bi-speedometer2 me-2"></i>*/}
                 {/*    <span className="text_font">მთავარი გვერდი</span>*/}
                 {/*</Link>*/}
-                <Link
+                <LocalizedLink
                     href="/profile"
                     className="d-flex align-items-center text-decoration-none text-dark py-2 px-3 rounded hover-bg-light"
                 >
                     <span className={'me-2'}><MyDetailsIconHeader key={1}/></span>
                     <span className="text_font hover-team">{t('my.profile','my.profile')}</span>
-                </Link>
-                <Link
+                </LocalizedLink>
+                <LocalizedLink
                     href="/profile/orders-history"
                     className="d-flex align-items-center text-decoration-none text-dark py-2 px-3 rounded hover-bg-light"
                 >
                     <span className={'me-2'}><OrderHistoryIconHeader key={2}/></span>
                     <span className="text_font">{t('orders.story','orders.story')}</span>
-                </Link>
-                <Link
+                </LocalizedLink>
+                <LocalizedLink
                     href="/profile/change-password"
                     className="d-flex align-items-center text-decoration-none text-dark py-2 px-3 rounded hover-bg-light"
                 >
                     <span className={'me-2'}><PasswordChangeIconKey key={2}/></span>
                     <span className="text_font"> {t('profile.password.change','profile.password.change')}</span>
-                </Link>
+                </LocalizedLink>
             </div>
             <hr className="my-2" />
             {/* Logout Button */}

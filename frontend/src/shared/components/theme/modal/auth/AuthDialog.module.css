@@ -1,0 +1,80 @@
+.dialog {
+    max-width: calc(100vw - 24px);
+}
+
+.head {
+    text-align: center;
+    margin: 4px 0 18px;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    color: var(--teal);
+    background: rgba(82, 189, 189, .14);
+}
+
+.title {
+    margin-top: 12px;
+    font-family: 'FiraGOUPP-Bold', sans-serif;
+    font-size: 19px;
+    line-height: 1.3;
+}
+
+.text {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #6f6d78;
+}
+
+.dialog .tabs {
+    margin-bottom: 18px;
+    font-size: 15px;
+}
+
+/* An error under a field */
+.dialog :global(.ant-form-item-explain) {
+    padding: 4px 2px 8px;
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+.alert {
+    margin-bottom: 14px;
+}
+
+.submit {
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.or {
+    font-size: 13px;
+    color: #8d8b96;
+}
+
+.social {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+/* The field icons */
+.dialog svg:global(.lucide) {
+    color: #a3a1ad;
+}
+
+.badge svg:global(.lucide) {
+    color: inherit;
+}
+
+@media (max-width: 360px) {
+    .dialog .tabs :global(.ant-segmented-item) :global(.ant-segmented-item-label) {
+        padding: 0 4px;
+        font-size: 14px;
+    }
+}

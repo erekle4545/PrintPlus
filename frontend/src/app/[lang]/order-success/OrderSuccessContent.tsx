@@ -3,7 +3,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useLocalizedRouter } from "@/shared/hooks/useLocalizedRouter";
 import { axiosInstance } from "@/shared/hooks/useHttp";
 import { useLanguage } from "@/context/LanguageContext";
 import { toast } from "react-toastify";
@@ -37,7 +38,7 @@ interface OrderDetails {
 }
 
 export default function OrderSuccessContent() {
-    const router = useRouter();
+    const router = useLocalizedRouter();
     const searchParams = useSearchParams();
     const { t } = useLanguage();
     const [loading, setLoading] = useState(true);
@@ -67,7 +68,7 @@ export default function OrderSuccessContent() {
             }
         } catch (error: any) {
             console.error("Error loading order:", error);
-            toast.error(error.response?.data?.message || t('order.error.loading'));
+            toast.error(t('order.error.loading'));
             router.push("/");
         } finally {
             setLoading(false);

@@ -13,7 +13,7 @@ import { Product } from "@/types/product/productTypes";
 import { getImageUrl } from "@/shared/utils/imageHelper";
 import { generateSlug } from "@/shared/utils/mix";
 import { useCart } from "@/shared/hooks/useCart";
-import { useRouter } from "next/navigation";
+import { useLocalizedRouter } from "@/shared/hooks/useLocalizedRouter";
 import { toast } from "react-toastify";
 import { useFileUpload } from "@/shared/hooks/file/useFileUpload";
 import { useLanguage } from "@/context/LanguageContext";
@@ -23,7 +23,7 @@ interface BrandPageDetailsProps {
 }
 
 export default function BrandPageDetails({ product }: BrandPageDetailsProps) {
-    const router = useRouter();
+    const router = useLocalizedRouter();
     const { addItem, loading: cartLoading } = useCart();
     const { t } = useLanguage();
 
@@ -262,7 +262,7 @@ export default function BrandPageDetails({ product }: BrandPageDetailsProps) {
                                                         {material.name}
                                                         {material.base_price && material.base_price > 0 && (
                                                             <div className="text-muted small">
-                                                                +{material.base_price}₾
+                                                                {material.base_price}₾
                                                             </div>
                                                         )}
                                                     </div>

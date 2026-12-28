@@ -2,7 +2,7 @@
 'use client';
 
 import { MenuItem } from '@/types/menu/menu';
- import { useState } from 'react';
+import { PointerEvent, useEffect, useRef, useState } from 'react';
 import MenuArrow from '@/shared/assets/icons/menu/menuArrow.svg';
 import LocalizedLink from '@/shared/components/LocalizedLink/LocalizedLink';
 import {getMenuItemSlug} from "@/shared/utils/mix";
@@ -14,6 +14,31 @@ interface DesktopMenuProps {
 export default function DesktopMenu({ items }: DesktopMenuProps) {
     const [activeDropdown, setActiveDropdown] = useState<number | null>(null);
     const [activeSubmenu, setActiveSubmenu] = useState<number | null>(null);
+    const menuRef = useRef<HTMLDivElement>(null);
+
+    // On a touch screen nothing "leaves" the menu, so a press outside closes it
+    useEffect(() => {
+        if (activeDropdown === null) return;
+
+        const handleDown = (event: globalThis.PointerEvent) => {
+            if (menuRef.current?.contains(event.target as Node)) return;
+            setActiveDropdown(null);
+            setActiveSubmenu(null);
+        };
+        document.addEventListener('pointerdown', handleDown);
+        return () => document.removeEventListener('pointerdown', handleDown);
+    }, [activeDropdown]);
+
+    // A mouse opens a list by hover, a finger by a press on its title
+    const opensList = (id: number, setActive: typeof setActiveDropdown) => ({
+        onPointerEnter: (event: PointerEvent) => event.pointerType === 'mouse' && setActive(id),
+        onPointerLeave: (event: PointerEvent) => event.pointerType === 'mouse' && setActive(null),
+    });
+    const togglesList = (id: number, setActive: typeof setActiveDropdown) => ({
+        onPointerUp: (event: PointerEvent) => {
+            if (event.pointerType !== 'mouse') setActive((current) => (current === id ? null : id));
+        },
+    });
 
     const renderMenuItem = (item: MenuItem, depth: number = 0) => {
         if (!item.active) return null;
@@ -28,13 +53,9 @@ export default function DesktopMenu({ items }: DesktopMenuProps) {
                     <div
                         key={item.id}
                         className="dropdown"
-                        onMouseEnter={() => setActiveDropdown(item.id)}
-                        onMouseLeave={() => {
-                            setActiveDropdown(null);
-                            setActiveSubmenu(null);
-                        }}
+                        {...opensList(item.id, setActiveDropdown)}
                     >
-                        <div className="menu-link d-inline-flex align-items-center gap-1">
+                        <div className="menu-link d-inline-flex align-items-center gap-1" {...togglesList(item.id, setActiveDropdown)}>
                             {item.info?.title} <MenuArrow />
                         </div>
                         <ul className={`dropdown-menu ${activeDropdown === item.id ? 'show' : ''}`}>
@@ -56,10 +77,9 @@ export default function DesktopMenu({ items }: DesktopMenuProps) {
                     <li
                         key={item.id}
                         className="dropdown-submenu position-relative"
-                        onMouseEnter={() => setActiveSubmenu(item.id)}
-                        onMouseLeave={() => setActiveSubmenu(null)}
+                        {...opensList(item.id, setActiveSubmenu)}
                     >
-                        <div className="dropdown-item d-inline-flex align-items-center gap-1">
+                        <div className="dropdown-item d-inline-flex align-items-center gap-1" {...togglesList(item.id, setActiveSubmenu)}>
                             {item.info?.title} <MenuArrow />
                         </div>
                         <ul className={`dropdown-menu position-absolute ${activeSubmenu === item.id ? 'show' : ''}`}>
@@ -89,7 +109,7 @@ export default function DesktopMenu({ items }: DesktopMenuProps) {
     };
 
     return (
-        <div className="main-menu d-none d-xl-flex align-items-center gap-4">
+        <div ref={menuRef} className="main-menu d-none d-xl-flex align-items-center gap-4">
             {items.map((item) => renderMenuItem(item))}
         </div>
     );

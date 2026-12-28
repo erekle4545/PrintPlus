@@ -72,6 +72,8 @@ export default function CheckoutForm() {
     const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
     const [agreeTerms, setAgreeTerms] = useState(false);
     const [loading, setLoading] = useState(false);
+    // The order is sent and the payment page of the bank is being opened
+    const [redirecting, setRedirecting] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     // Map State
@@ -79,6 +81,13 @@ export default function CheckoutForm() {
     const [markerPosition, setMarkerPosition] = useState(defaultCenter);
     const [isMapLoaded, setIsMapLoaded] = useState(false);
     const [isGeocodingFromMap, setIsGeocodingFromMap] = useState(false);
+
+    // The "back" button of the bank page can restore this page as it was left
+    useEffect(() => {
+        const handleShow = (event: PageTransitionEvent) => event.persisted && setRedirecting(false);
+        window.addEventListener('pageshow', handleShow);
+        return () => window.removeEventListener('pageshow', handleShow);
+    }, []);
 
     // Load config from backend
     useEffect(() => {
@@ -312,6 +321,7 @@ export default function CheckoutForm() {
 
             if (response.data.success) {
                 const orderData = response.data.data;
+                setRedirecting(isCardPayment());
 
                 // Clear cart
                 await clearCart();
@@ -331,12 +341,12 @@ export default function CheckoutForm() {
                             window.location.href = paymentResponse.data.payment_url;
                             return;
                         } else {
-                            toast.warning('გადახდის ინიციალიზაცია ვერ მოხერხდა, გადახდა შეგიძლიათ შეკვეთის გვერდიდან');
+                            toast.warning(t('checkout.payment.init.failed'));
                             router.push(`/${currentLanguage?.code}/order-success?order=${orderData.order_number}`);
                         }
                     } catch (paymentError: any) {
                         console.error('Payment initialization error:', paymentError);
-                        toast.warning('გადახდის ინიციალიზაცია ვერ მოხერხდა, გადახდა შეგიძლიათ შეკვეთის გვერდიდან');
+                        toast.warning(t('checkout.payment.init.failed'));
                         router.push(`/${currentLanguage?.code}/order-success?order=${orderData.order_number}`);
                     }
                 } else {
@@ -347,7 +357,7 @@ export default function CheckoutForm() {
             }
         } catch (error: any) {
             console.error("Order error:", error);
-            toast.error(error.response?.data?.message || t('checkout.order.error'));
+            toast.error(t('checkout.order.error'));
         } finally {
             setLoading(false);
         }
@@ -374,6 +384,15 @@ export default function CheckoutForm() {
     const subtotal = calculateSubtotal();
     const deliveryCost = calculateDeliveryCost();
     const discount = calculateDiscount();
+
+    if (redirecting) {
+        return (
+            <div className="text-center py-5" role="status">
+                <div className="spinner-border text-primary mb-3" />
+                <p className="title_font fw-bold m-0">{t('checkout.button.redirecting')}</p>
+            </div>
+        );
+    }
 
     return (
         <>
@@ -687,7 +706,7 @@ export default function CheckoutForm() {
                                 {/* Card Payment Info */}
                                 {isCardPayment() && (
                                     <div className="alert alert-light mb-3 small text_font" data-aos="fade-up" data-aos-delay="200">
-                                        <strong>ბარათით გადახდა:</strong> შეკვეთის დადასტურების შემდეგ გადახვალთ უსაფრთხო გადახდის გვერდზე
+                                        <strong>{t('checkout.card.info.title')}:</strong> {t('checkout.card.info.text')}
                                     </div>
                                 )}
 
@@ -738,7 +757,7 @@ export default function CheckoutForm() {
                                         {loading ? (
                                             <>
                                                 <span className="spinner-border spinner-border-sm me-2" />
-                                                {isCardPayment() ? 'გადახდის გვერდზე გადასვლა...' : t('checkout.button.processing')}
+                                                {isCardPayment() ? t('checkout.button.redirecting') : t('checkout.button.processing')}
                                             </>
                                         ) : (
                                             isCardPayment() ?

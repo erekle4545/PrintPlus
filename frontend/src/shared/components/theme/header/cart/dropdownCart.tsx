@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter } from '@/shared/hooks/useLocalizedRouter';
 import TrashIcon from '@/shared/assets/icons/cart/trash.svg';
 import Button from "@/shared/components/ui/button/Button";
 import { useCart } from "@/shared/hooks/useCart";
@@ -12,7 +12,7 @@ interface DropdownCartProps {
 }
 
 const DropdownCart: React.FC<DropdownCartProps> = ({ onClose }) => {
-    const router = useRouter();
+    const router = useLocalizedRouter();
     const { items, updateQuantity, removeItem, total, loading } = useCart();
 
     const handleDecrease = async (id: number, qty: number) => {
@@ -43,7 +43,7 @@ const DropdownCart: React.FC<DropdownCartProps> = ({ onClose }) => {
     return (
         <div className="position-relative">
             {/* Desktop arrow */}
-            <div className="position-absolute top-0 start-50 translate-middle" style={{ marginTop: '-20px' }}>
+            <div className="header-panel-arrow position-absolute top-0 start-50 translate-middle" style={{ marginTop: '-20px' }}>
                 <div
                     style={{
                         width: 0,
@@ -54,14 +54,6 @@ const DropdownCart: React.FC<DropdownCartProps> = ({ onClose }) => {
                     }}
                 />
             </div>
-
-            {/* Close button */}
-            <button
-                className="position-absolute cart-hover-panel-close-mob top-0 end-0 m-2 btn-close"
-                style={{ zIndex: 1060 }}
-                aria-label="Close"
-                onClick={onClose}
-            />
 
             {/* Header */}
             <div className="text-black">

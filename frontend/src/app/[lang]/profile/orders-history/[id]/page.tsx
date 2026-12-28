@@ -83,7 +83,7 @@ export default function OrderDetailPage() {
             }
         } catch (error: any) {
             console.error("Error fetching order details:", error);
-            setError(error.response?.data?.message || t("orders.error_loading"));
+            setError(t("orders.error_loading"));
         } finally {
             setLoading(false);
         }

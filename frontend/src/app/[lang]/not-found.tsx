@@ -26,7 +26,7 @@ export default function NotFound() {
                     src={'/assets/img/global/404.svg'}
                     alt="404"
                     className="img-fluid mb-4"
-                    style={{maxWidth: '400px'}}
+                    style={{width: '100%', maxWidth: '400px'}}
                 />
 
 

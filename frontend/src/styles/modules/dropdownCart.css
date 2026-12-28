@@ -19,8 +19,8 @@
     z-index: 1050;
 }
 
-/* Hover-ზე გამოჩენა */
-.cart-hover-wrapper:hover .cart-hover-panel {
+/* გამოჩენა: კლასს HoverPanel აყენებს */
+.cart-hover-wrapper.is-open .cart-hover-panel {
     transform: translateX(-50%) translateY(0);
     opacity: 1;
     visibility: visible;
@@ -30,9 +30,6 @@
 .cart-hover-panel-close-mob{
     display: none;
 }
-/* მობილურისთვის სრული ეკრანით */
-
-
 .quantity-selector {
     border: 1px solid #ccc;
     border-radius: 999px;
@@ -103,38 +100,46 @@
     font-weight: 600;
 }
 
+/* ტელეფონზე პანელი header-ის ქვეშ, მთელ სიგანეზე იშლება */
 @media (max-width: 768px) {
-    .cart-hover-panel {
-        position: fixed;
-        top: 7%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 100vw;
-        background: white;
-        padding: 1rem;
-        overflow-y: auto;
-        /* ეფექტისთვის */
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        transition: all 0.3s ease;
-        z-index: 1050;
+    .header-row {
+        position: relative;
     }
 
-    .cart-hover-wrapper:hover .cart-hover-panel {
-        opacity: 1;
-        visibility: visible;
-        pointer-events: auto;
+    .cart-hover-wrapper {
+        position: static;
+    }
+
+    .cart-hover-panel {
+        left: 0;
+        right: 0;
+        width: auto;
+        max-height: calc(100dvh - 90px);
+        overflow-y: auto;
+        transform: translateY(-10px);
+    }
+
+    .cart-hover-wrapper.is-open .cart-hover-panel {
+        transform: translateY(0);
     }
 
     .cart-hover-panel-close-mob {
         display: block;
-
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 1;
     }
 
-    .cart-hover-panel:has(.cart-hover-panel-close-mob:hover) {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
+    .header-panel-arrow {
+        display: none;
+    }
+}
+
+/* ყველაზე ვიწრო ტელეფონებზე ლოგო პატარავდება, რომ მენიუს ღილაკი ეკრანზე დაეტიოს */
+@media (max-width: 360px) {
+    .header-row > a img {
+        width: 128px;
+        height: auto;
     }
 }

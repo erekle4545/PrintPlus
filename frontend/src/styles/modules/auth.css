@@ -106,27 +106,9 @@
 
 .btn-primary.rounded-pill{ border-radius: 999px !important; }
 
-@media (max-width: 420px){
-    .auth-hover-wrapper .auth-hover-panel{
-        width: 92vw;
-        left: 50%;
-        transform: translateX(-50%);
-    }
-}
-
-@media (min-width: 1024px){
-    .auth-card-panel{
-        border-radius: 16px;
+@media (min-width: 769px){
+    .cart-hover-panel.auth-card-panel{
         width: 356px;
-        position: absolute;
-        top: 100%;
-        left: 50%;
-        transform: translateX(-50%) translateY(-10px);
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        transition: all 0.3s ease;
-        z-index: 1050;
     }
 }
 

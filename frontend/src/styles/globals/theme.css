@@ -19,9 +19,10 @@
     --radius: 16px;
 }
 /* Prevent horizontal scroll caused by AOS */
-/* Prevent horizontal scroll */
+/* Prevent horizontal scroll; with "hidden" alone a phone still makes the page wider than its screen */
 html, body {
     overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
 }
 

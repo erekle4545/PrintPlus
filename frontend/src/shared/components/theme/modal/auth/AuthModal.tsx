@@ -1,52 +1,22 @@
-// @/shared/components/modals/AuthModal.tsx
 'use client';
 
-import React from 'react';
-import { Modal } from 'react-bootstrap';
-import { useLanguage } from '@/context/LanguageContext';
-import { usePathname } from 'next/navigation';
-import LoginForm from "@/shared/components/auth/LoginForm";
+import dynamic from 'next/dynamic';
+import { useEffect, useState } from 'react';
+import type { AuthDialogProps } from './AuthDialog';
 
-interface AuthModalProps {
-    show: boolean;
-    onHide: () => void;
-    onSuccess?: () => void;
-    returnUrl?: string; // ← დამატებული ოპციური პარამეტრი
-}
+const loadDialog = () => import('./AuthDialog');
+const AuthDialog = dynamic(loadDialog, { ssr: false });
 
-export default function AuthModal({ show, onHide, onSuccess, returnUrl }: AuthModalProps) {
-    const { t } = useLanguage();
-    const pathname = usePathname();
+/** Call when the popup is likely to be needed soon, so that it opens without a wait */
+export const preloadAuthModal = () => { void loadDialog(); };
 
-    // თუ returnUrl არ არის მითითებული, გამოიყენე მიმდინარე გვერდი
-    const redirectUrl = returnUrl || pathname || '/';
+/** Login and registration popup. Its code is loaded only when it is opened for the first time */
+export default function AuthModal(props: AuthDialogProps) {
+    const [opened, setOpened] = useState(false);
 
-    const handleLoginSuccess = () => {
-        if (onSuccess) {
-            onSuccess();
-        }
-        onHide();
-    };
+    useEffect(() => {
+        if (props.show) setOpened(true);
+    }, [props.show]);
 
-    return (
-        <Modal
-            show={show}
-            onHide={onHide}
-            centered
-        >
-            <Modal.Header closeButton>
-                <Modal.Title className="fw-bold">{t('login_required')}</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-                <div className="text-center title_font text-muted">
-                    {t('login_to_upload_files')}
-                </div>
-                <LoginForm
-                    colSize="col-md-12"
-                    returnUrl={redirectUrl}
-                    handleLoginSuccess={handleLoginSuccess}
-                />
-            </Modal.Body>
-        </Modal>
-    );
+    return opened ? <AuthDialog {...props} /> : null;
 }

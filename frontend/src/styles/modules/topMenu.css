@@ -90,10 +90,12 @@
     z-index: 999;
 }
 
-/* hover dropdown trigger */
-.dropdown:hover > .dropdown-menu {
-    display: block;
-    margin-right: 2px;
+/* hover dropdown trigger (on a touch screen the menu component opens it) */
+@media (hover: hover) {
+    .dropdown:hover > .dropdown-menu {
+        display: block;
+        margin-right: 2px;
+    }
 }
 
 /* dropdown list items */
@@ -121,8 +123,14 @@
     display: none;
 }
 
-.dropdown-submenu:hover > .dropdown-menu {
+.dropdown-submenu > .dropdown-menu.show {
     display: block;
+}
+
+@media (hover: hover) {
+    .dropdown-submenu:hover > .dropdown-menu {
+        display: block;
+    }
 }
 
 /* hover-ზე ფონის ცვლილება მხოლოდ იმ ელემენტებზე, რომლებსაც აქვს submenu */

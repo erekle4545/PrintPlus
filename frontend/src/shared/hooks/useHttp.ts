@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { getPathLanguage, localizePath } from '@/shared/utils/localizePath';
 import axios, { AxiosRequestConfig, AxiosError, AxiosResponse } from 'axios';
 
 interface UseHttpOptions extends AxiosRequestConfig {
@@ -47,7 +48,7 @@ axiosInstance.interceptors.response.use(
             // Token expired or invalid
             localStorage.removeItem('token');
             if (typeof window !== 'undefined') {
-                window.location.href = '/login';
+                window.location.href = localizePath('/login', getPathLanguage(window.location.pathname));
             }
         }
         return Promise.reject(error);

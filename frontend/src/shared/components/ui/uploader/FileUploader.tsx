@@ -3,6 +3,7 @@
 import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import styles from './FileUploader.module.css';
 import AuthModal from "@/shared/components/theme/modal/auth/AuthModal";
+import { useLanguage } from "@/context/LanguageContext";
 
 export type UploadStatus = 'queued' | 'uploading' | 'done' | 'error' | 'canceled' | 'too-big';
 
@@ -60,6 +61,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
                                                        onComplete,
                                                        onError,
                                                    }) => {
+    const { t } = useLanguage();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const maxSizeBytes = useMemo(() => maxSizeMB * 1024 * 1024, [maxSizeMB]);
     const [items, setItems] = useState<FileItem[]>([]);
@@ -417,6 +419,8 @@ const FileUploader: React.FC<FileUploaderProps> = ({
                 show={showAuthModal}
                 onHide={() => setShowAuthModal(false)}
                 onSuccess={handleAuthSuccess}
+                title={t('login_required')}
+                text={t('login_to_upload_files')}
             />
         </>
     );

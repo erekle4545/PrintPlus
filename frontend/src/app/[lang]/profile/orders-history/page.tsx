@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useLocalizedRouter } from "@/shared/hooks/useLocalizedRouter";
 import styles from "../Profile.module.css";
 import Button from "@/shared/components/ui/button/Button";
 import {axiosInstance} from "@/shared/hooks/useHttp";
@@ -39,7 +39,7 @@ interface PaginationMeta {
 }
 
 export default function OrdersHistory() {
-    const router = useRouter();
+    const router = useLocalizedRouter();
     const { t } = useLanguage();
     const [orders, setOrders] = useState<Order[]>([]);
     const [meta, setMeta] = useState<PaginationMeta | null>(null);

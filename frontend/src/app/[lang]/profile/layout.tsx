@@ -6,15 +6,16 @@ import MyDetailsIcon from "@/shared/assets/icons/user/my_details.svg";
 import OrderHistoryIcon from "@/shared/assets/icons/user/order-history.svg";
 import KeyIcon from "@/shared/assets/icons/user/key.svg";
 import LogOutIcon from "@/shared/assets/icons/user/logout.svg";
-import Link from "next/link";
-import {usePathname, useRouter} from "next/navigation";
+import LocalizedLink from "@/shared/components/LocalizedLink/LocalizedLink";
+import { usePathname } from "next/navigation";
+import { useLocalizedRouter } from "@/shared/hooks/useLocalizedRouter";
 import Cover from "@/shared/components/theme/header/cover/cover";
 import {HeaderTitle} from "@/shared/components/theme/page/components/headerTitle";
 import {useLanguage} from "@/context/LanguageContext";
 import {useAuth} from "@/context/AuthContext";
 
 export default function ProfileLayout({ children }: { children: React.ReactNode }) {
-    const router = useRouter();
+    const router = useLocalizedRouter();
 
     const pathname = usePathname();
     const {t} = useLanguage();
@@ -110,7 +111,7 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
                                     const IconComponent = item.icon;
                                     return (
                                         <li key={item.title} >
-                                            <Link
+                                            <LocalizedLink
                                                 href={item.path}
                                                 onClick={(e) => handleMenuClick(item, e)}
                                                 className={`title_font d-flex gap-2 align-items-center fw-bolder ${
@@ -118,7 +119,7 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
                                                 }`}
                                             >
                                                 <IconComponent /> {item.title}
-                                            </Link>
+                                            </LocalizedLink>
                                         </li>
                                     );
                                 })}

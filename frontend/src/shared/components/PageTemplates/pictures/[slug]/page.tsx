@@ -14,7 +14,7 @@ import { Product } from "@/types/product/productTypes";
 import { getImageUrl } from "@/shared/utils/imageHelper";
 import { generateSlug } from "@/shared/utils/mix";
 import { useCart } from "@/shared/hooks/useCart";
-import { useRouter } from "next/navigation";
+import { useLocalizedRouter } from "@/shared/hooks/useLocalizedRouter";
 import { toast } from "react-toastify";
 import { useFileUpload } from "@/shared/hooks/file/useFileUpload";
 import { useLanguage } from "@/context/LanguageContext";
@@ -24,7 +24,7 @@ interface PicturesPageDetailsProps {
 }
 
 export default function PicturesPageDetails({ product }: PicturesPageDetailsProps) {
-    const router = useRouter();
+    const router = useLocalizedRouter();
     const { addItem, loading: cartLoading } = useCart();
     const { t } = useLanguage();
 
@@ -285,7 +285,7 @@ export default function PicturesPageDetails({ product }: PicturesPageDetailsProp
                                         {materials.map((material) => (
                                             <label key={material.id} className={'fw-bolder'}>
                                                 <TealCheckbox
-                                                    label={`${material.name} ${material.base_price > 0 ? `+${material.base_price}₾` : ''}`}
+                                                    label={`${material.name} ${material.base_price > 0 ? `${material.base_price}₾` : ''}`}
                                                     checked={selectedMaterial === material.id}
                                                     onChange={() => setSelectedMaterial(material.id)}
                                                     disabled={isAddingToCart || cartLoading}
@@ -303,7 +303,7 @@ export default function PicturesPageDetails({ product }: PicturesPageDetailsProp
                                     {sizes.map((size) => (
                                         <div key={size.id}>
                                             <TealCheckbox
-                                                label={`${size.name} (${size.width} x ${size.height})${size.base_price && size.base_price > 0 ? ` (+${size.base_price}₾)` : ''}`}
+                                                label={`${size.name} (${size.width} x ${size.height})${size.base_price && size.base_price > 0 ? ` (${size.base_price}₾)` : ''}`}
                                                 checked={selectedSize === size.id}
                                                 onChange={() => setSelectedSize(size.id)}
                                             />
@@ -319,7 +319,7 @@ export default function PicturesPageDetails({ product }: PicturesPageDetailsProp
                                     {printTypes.map((printType) => (
                                         <div key={printType.id}>
                                             <TealCheckbox
-                                                label={`${printType.name}${printType.base_price && printType.base_price > 0 ? ` (+${printType.base_price}₾)` : ''}`}
+                                                label={`${printType.name}${printType.base_price && printType.base_price > 0 ? ` (${printType.base_price}₾)` : ''}`}
                                                 checked={selectedPrintTypes.includes(printType.id)}
                                                 onChange={() => togglePrintType(printType.id)}
                                             />
@@ -335,7 +335,7 @@ export default function PicturesPageDetails({ product }: PicturesPageDetailsProp
                                     {extras.map((extra) => (
                                         <div key={extra.id}>
                                             <TealCheckbox
-                                                label={`${extra.name}${extra.base_price && extra.base_price > 0 ? ` (+${extra.base_price}₾)` : ''}`}
+                                                label={`${extra.name}${extra.base_price && extra.base_price > 0 ? ` (${extra.base_price}₾)` : ''}`}
                                                 checked={selectedExtras.includes(extra.id)}
                                                 onChange={() => toggleExtra(extra.id)}
                                             />

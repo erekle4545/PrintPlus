@@ -15,6 +15,7 @@ import { languages, isValidLanguage } from '@/shared/config/i18n';
 import {ContactProvider} from "@/context/ContactContext";
 import { getSiteData } from "@/shared/api/server";
 import { getSiteText, SITE_NAME, SITE_URL } from "@/shared/utils/seo";
+import { getMissingTexts } from "@/shared/i18n/defaultTexts";
 import ScrollToTop from "@/shared/components/ui/scroll/ScrollToTop";
 
 // Static params generation
@@ -58,8 +59,9 @@ export default async function LangLayout({
     return (
         <html lang={lang}>
         <body>
-        <AuthProvider>
-            <LanguageProvider initialLang={lang} initialData={siteData}>
+        <LanguageProvider initialLang={lang} initialData={siteData}
+                          defaultTexts={getMissingTexts(lang, siteData?.translations)}>
+            <AuthProvider>
                 <ContactProvider>
                     <CartProvider>
                         <AOSProvider />
@@ -78,8 +80,8 @@ export default async function LangLayout({
                         <Footer />
                     </CartProvider>
                 </ContactProvider>
-            </LanguageProvider>
-        </AuthProvider>
+            </AuthProvider>
+        </LanguageProvider>
         </body>
         </html>
     );

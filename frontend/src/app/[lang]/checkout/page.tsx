@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useLocalizedRouter } from "@/shared/hooks/useLocalizedRouter";
 
 import { HeaderTitle } from "@/shared/components/theme/page/components/headerTitle";
 import Cover from "@/shared/components/theme/header/cover/cover";
@@ -11,7 +11,7 @@ import CustomLoader from "@/shared/components/ui/loader/customLoader";
 import CheckoutForm from "@/app/[lang]/checkout/checkoutForm";
 
 export default function CheckOut() {
-    const router = useRouter();
+    const router = useLocalizedRouter();
     const { user, loading, checkAuth } = useAuth();
     const {t} = useLanguage();
     useEffect(() => {

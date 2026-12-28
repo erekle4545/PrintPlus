@@ -2,14 +2,15 @@
 
 import React, { useEffect, useState, Suspense } from "react";
 import { useLanguage } from "@/context/LanguageContext";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useLocalizedRouter } from "@/shared/hooks/useLocalizedRouter";
 import Cover from "@/shared/components/theme/header/cover/cover";
 import Button from "@/shared/components/ui/button/Button";
 
 function PaymentContent() {
     const { t } = useLanguage();
     const searchParams = useSearchParams();
-    const router = useRouter();
+    const router = useLocalizedRouter();
     const [status, setStatus] = useState<'success' | 'failed' | null>(null);
 
     useEffect(() => {

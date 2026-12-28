@@ -21,6 +21,8 @@ interface LanguageProviderProps {
     children: ReactNode;
     initialLang?: string;
     initialData?: SiteData | null;
+    /** Texts for the words the dictionary does not have */
+    defaultTexts?: Translations;
 }
 
 interface LanguagesResponse {
@@ -41,7 +43,8 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider: React.FC<LanguageProviderProps> = ({
       children,
       initialLang,
-      initialData = null
+      initialData = null,
+      defaultTexts = {}
   }) => {
     const [currentLanguage, setCurrentLanguage] = useState<Language | null>(initialData?.language ?? null);
     const [languages, setLanguages] = useState<Language[]>(initialData?.languages ?? []);
@@ -167,7 +170,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({
     };
 
     const t = (key: string, fallback?: string): string => {
-        return translations[key] || fallback || key;
+        return translations[key] || defaultTexts[key] || fallback || key;
     };
 
     const value: LanguageContextType = {

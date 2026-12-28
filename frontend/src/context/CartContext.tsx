@@ -57,12 +57,13 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     // Merge guest cart after login
     const mergeGuestCart = useCallback(async () => {
         if (hasMergedRef.current) return;
+        // Set before the request: the check below runs every second and would send it again
+        hasMergedRef.current = true;
 
         try {
             const response = await axiosInstance.post("/cart/merge");
 
             if (response.data.success) {
-                hasMergedRef.current = true;
                 await loadCart();
 
                 if (response.data.merged_items > 0) {
@@ -71,6 +72,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             }
         } catch (error: any) {
             console.error('❌ Merge error:', error);
+            hasMergedRef.current = false;
             await loadCart();
         }
     }, [loadCart]);

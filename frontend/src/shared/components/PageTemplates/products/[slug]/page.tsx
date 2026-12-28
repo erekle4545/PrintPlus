@@ -20,7 +20,7 @@ import RelatedProducts from '../../products/RelatedProducts';
 import { getAllImages, getImageUrl } from "@/shared/utils/imageHelper";
 import { generateSlug } from "@/shared/utils/mix";
 import { useCart } from "@/shared/hooks/useCart";
-import { useRouter } from "next/navigation";
+import { useLocalizedRouter } from "@/shared/hooks/useLocalizedRouter";
 import { toast } from "react-toastify";
 import {useLanguage} from "@/context/LanguageContext";
 
@@ -29,7 +29,7 @@ interface ProductDetailsProps {
 }
 
 export default function ProductDetails({ product }: ProductDetailsProps) {
-    const router = useRouter();
+    const router = useLocalizedRouter();
     const { addItem, loading: cartLoading } = useCart();
     const [thumbsSwiper, setThumbsSwiper] = useState<any>(null);
     const [isAddingToCart, setIsAddingToCart] = useState<boolean>(false);
